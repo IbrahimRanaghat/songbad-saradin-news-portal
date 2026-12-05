@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>সংবাদ বিস্তারিত - সংবাদ সারাদিন</title>
+  <link rel="icon" type="image/svg+xml" href="/assets/icon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;500;600;700;800&family=Noto+Serif+Bengali:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+  <header class="pitw_headerTop">
+    <div class="container">
+      <div class="header-top-grid">
+        <div class="header-left">
+          <a href="/" class="login-pill-btn" style="background: var(--dark-slate); width: fit-content;">← প্রচ্ছদে ফিরুন</a>
+        </div>
+        <a href="/" class="masthead-logo">
+          <img src="/assets/logo.svg" alt="সংবাদ সারাদিন" />
+        </a>
+        <div class="header-right">
+          <a href="/admin.html" class="login-pill-btn">🔐 লগইন / অ্যাডমিন</a>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="page-main">
+    <div class="container">
+      <div class="grid-8-4">
+        <article id="articleContainer" class="article-detail-card">
+          <p>লোড হচ্ছে...</p>
+        </article>
+        <aside class="content-box">
+          <div class="section-heading">
+            <h2>এই বিভাগের আরও সংবাদ</h2>
+          </div>
+          <ul id="relatedList" class="compact-list"></ul>
+        </aside>
+      </div>
+    </div>
+  </main>
+
+  <footer class="primeItWorld_footer">
+    <div class="footer-bottom">
+      <div class="container footer-bottom-flex">
+        <div>২০২০-২০২৬ সংবাদ সারাদিন সর্বস্বত্ব সংরক্ষিত</div>
+        <div><a href="/">মূল পাতা</a> | <a href="/admin.html">অ্যাডমিন প্যানেল</a></div>
+      </div>
+    </div>
+  </footer>
+
+  <script src="/js/photocard.js"></script>
+  <script>
+    (async function () {
+      const params = new URLSearchParams(window.location.search);
+      const id = params.get("id");
+      const container = document.getElementById("articleContainer");
+      const relatedEl = document.getElementById("relatedList");
+
+      if (!id) {
+        container.textContent = "সংবাদ পাওয়া যায়নি।";
+        return;
+      }
+
+      try {
+        const res = await fetch("/api/articles/" + encodeURIComponent(id));
+        const data = await res.json();
+        if (!data.ok || !data.article) {
+          container.textContent = data.error || "সংবাদটি পাওয়া যায়নি।";
+          return;
+        }
+        const a = data.article;
+        document.title = a.title + " - সংবাদ সারাদিন";
+        container.textContent = "";
+
+        const crumb = document.createElement("div");
+        crumb.className = "article-breadcrumb";
+        crumb.textContent = "প্রচ্ছদ / " + (a.category || "সংবাদ");
+
+        const h1 = document.createElement("h1");
+        h1.className = "article-detail-title";
+        h1.textContent = a.title;
+
+        const meta = document.createElement("div");
+        meta.className = "article-meta";
+        const dateStr = new Date(a.createdAt).toLocaleString("bn-BD");
+        meta.textContent = "প্রতিবেদক: " + (a.authorName || "নিজস্ব প্রতিবেদক") + "  |  প্রকাশিত: " + dateStr + "  |  পঠিত: " + (a.views || 0) + " বার";
+
+        const img = document.createElement("img");
+        img.className = "article-hero-img";
+        img.src = a.imageUrl || "/assets/news-placeholder.svg";
+        img.alt = a.title;
+        img.onerror = function () { this.src = "/assets/news-placeholder.svg"; };
+
+        let videoWrap = null;
+        if (a.videoUrl) {
+          const ytMatch = a.videoUrl.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/|shorts\/))([A-Za-z0-9_-]{6,})/);
+          if (ytMatch && ytMatch[1]) {
+            videoWrap = document.createElement("div");
+            videoWrap.className = "video-embed-wrap";
+            const iframe = document.createElement("iframe");
+            iframe.src = "https://www.youtube.com/embed/" + encodeURIComponent(ytMatch[1]);
+            iframe.allowFullscreen = true;
+            iframe.title = a.title;
+            videoWrap.appendChild(iframe);
+          }
+        }
+
+        const body = document.createElement("div");
+        body.className = "article-body";
+        const fullText = (a.summary ? a.summary + "\n\n" : "") + (a.content || "");
+        let ulEl = null;
+        fullText.split(/\r?\n/).forEach(line => {
+          const trimmed = line.trim();
+          if (trimmed.startsWith("- ")) {
+            if (!ulEl) { ulEl = document.createElement("ul"); body.appendChild(ulEl); }
+            const li = document.createElement("li");
+            renderInlineFormatted(li, trimmed.slice(2));
+            ulEl.appendChild(li);
+            return;
+          }
+          ulEl = null;
+          if (!trimmed) return;
+          if (trimmed.startsWith("## ")) {
+            const h3 = document.createElement("h3");
+            renderInlineFormatted(h3, trimmed.slice(3));
+            body.appendChild(h3);
+          } else if (trimmed.startsWith("> ")) {
+            const bq = document.createElement("blockquote");
+            renderInlineFormatted(bq, trimmed.slice(2));
+            body.appendChild(bq);
+          } else {
+            const p = document.createElement("p");
+            renderInlineFormatted(p, trimmed);
+            body.appendChild(p);
+          }
+        });
+
+        function renderInlineFormatted(parent, text) {
+          const parts = text.split(/(\*\*[^*]+\*\*|\*[^*]+\*)/g);
+          parts.forEach(part => {
+            if (part.startsWith("**") && part.endsWith("**") && part.length > 4) {
+              const b = document.createElement("strong");
+              b.textContent = part.slice(2, -2);
+              parent.appendChild(b);
+            } else if (part.startsWith("*") && part.endsWith("*") && part.length > 2) {
+              const em = document.createElement("em");
+              em.textContent = part.slice(1, -1);
+              parent.appendChild(em);
+            } else {
+              parent.appendChild(document.createTextNode(part));
+            }
+          });
+        }
+
+        container.append(crumb, h1, meta, img);
+        if (videoWrap) container.appendChild(videoWrap);
+        container.appendChild(body);
+
+        // Share & Photo Card Section at the bottom of the news post
+        const shareBox = document.createElement("div");
+        shareBox.style.cssText = "margin-top:28px; padding-top:22px; border-top:2px solid var(--border-light);";
+
+        const shareHeading = document.createElement("h3");
+        shareHeading.style.cssText = "margin:0 0 14px; font-size:18px; color:var(--dark-slate); border-left:4px solid var(--brand-crimson); padding-left:10px;";
+        shareHeading.textContent = "শেয়ার করুন (লিংক ও ফটোকার্ড)";
+
+        const shareWrap = document.createElement("div");
+        shareWrap.style.cssText = "display:flex; flex-wrap:wrap; gap:20px; align-items:center; background:#f8f9fb; padding:16px; border:1px solid var(--border-light); border-radius:8px;";
+
+        const canvas = document.createElement("canvas");
+        canvas.style.cssText = "width:260px; max-width:100%; height:auto; border-radius:6px; border:1px solid #dce1e7; box-shadow:0 4px 14px rgba(0,0,0,0.08); background:#fff;";
+
+        const btnCol = document.createElement("div");
+        btnCol.style.cssText = "flex:1; min-width:220px; display:flex; flex-direction:column; gap:10px;";
+
+        const shareUrl = SongbadPhotoCard.getArticleShareUrl(a.id);
+        const statusMsg = document.createElement("div");
+        statusMsg.style.cssText = "font-size:13px; color:var(--brand-crimson); font-weight:600;";
+
+        const shareBtn = document.createElement("button");
+        shareBtn.className = "login-pill-btn";
+        shareBtn.style.cssText = "border:none; cursor:pointer; justify-content:center; padding:10px 16px;";
+        shareBtn.textContent = "📤 ফটোকার্ড ও লিংক শেয়ার করুন";
+        shareBtn.onclick = () => SongbadPhotoCard.shareWithPhotoCard(canvas, a, msg => { statusMsg.textContent = msg; });
+
+        const dlBtn = document.createElement("button");
+        dlBtn.className = "login-pill-btn";
+        dlBtn.style.cssText = "border:none; cursor:pointer; justify-content:center; padding:10px 16px; background:var(--dark-slate); box-shadow:none;";
+        dlBtn.textContent = "📥 ফটোকার্ড ডাউনলোড করুন (PNG)";
+        dlBtn.onclick = () => SongbadPhotoCard.downloadCanvasPng(canvas, "news-card-" + a.id + ".png");
+
+        const copyBtn = document.createElement("button");
+        copyBtn.className = "login-pill-btn";
+        copyBtn.style.cssText = "border:1px solid #d0d5dd; cursor:pointer; justify-content:center; padding:9px 16px; background:#fff; color:var(--dark-slate); box-shadow:none;";
+        copyBtn.textContent = "📋 সংবাদের লিংক কপি করুন";
+        copyBtn.onclick = async () => {
+          try {
+            await navigator.clipboard.writeText(shareUrl);
+            statusMsg.textContent = "লিংক কপি হয়েছে!";
+          } catch {
+            statusMsg.textContent = shareUrl;
+          }
+        };
+
+        const socialRow = document.createElement("div");
+        socialRow.style.cssText = "display:flex; gap:8px; flex-wrap:wrap; margin-top:4px;";
+        const waLink = document.createElement("a");
+        waLink.href = "https://wa.me/?text=" + encodeURIComponent(a.title + "\n" + shareUrl);
+        waLink.target = "_blank";
+        waLink.style.cssText = "background:#25d366; color:#fff; padding:7px 14px; border-radius:6px; font-size:13px; font-weight:600;";
+        waLink.textContent = "WhatsApp";
+
+        const fbLink = document.createElement("a");
+        fbLink.href = "https://www.facebook.com/sharer/sharer.php?u=" + encodeURIComponent(shareUrl);
+        fbLink.target = "_blank";
+        fbLink.style.cssText = "background:#1877f2; color:#fff; padding:7px 14px; border-radius:6px; font-size:13px; font-weight:600;";
+        fbLink.textContent = "Facebook";
+
+        socialRow.append(waLink, fbLink);
+        btnCol.append(shareBtn, dlBtn, copyBtn, socialRow, statusMsg);
+        shareWrap.append(canvas, btnCol);
+        shareBox.append(shareHeading, shareWrap);
+        container.appendChild(shareBox);
+
+        SongbadPhotoCard.renderPhotoCard(canvas, a);
+
+        relatedEl.textContent = "";
+        (data.related || []).forEach(rel => {
+          const li = document.createElement("li");
+          const link = document.createElement("a");
+          link.href = "/article.html?id=" + encodeURIComponent(rel.id);
+          link.style.display = "flex";
+          link.style.gap = "10px";
+
+          const rImg = document.createElement("img");
+          rImg.src = rel.imageUrl || "/assets/news-placeholder.svg";
+          rImg.alt = rel.title;
+          rImg.onerror = function () { this.src = "/assets/news-placeholder.svg"; };
+
+          const h4 = document.createElement("h4");
+          h4.textContent = rel.title;
+
+          link.append(rImg, h4);
+          li.appendChild(link);
+          relatedEl.appendChild(li);
+        });
+      } catch (err) {
+        container.textContent = "সংবাদ লোড করতে সমস্যা হয়েছে।";
+      }
+    })();
+  </script>
+</body>
+</html>
