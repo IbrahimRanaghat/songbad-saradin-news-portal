@@ -1,0 +1,4 @@
+server.exe
+data/sessions.json
+*.log
+*.tmp
