@@ -1,0 +1,1080 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Dashboard - Songbad Saradin</title>
+  <link rel="icon" type="image/svg+xml" href="/assets/icon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Bengali:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --crimson: #c20000;
+      --crimson-dark: #ff0006;
+      --slate: #282a36;
+      --bg: #f2f2f2;
+      --card: #ffffff;
+      --border: #dce1e7;
+      --text: #282a36;
+      --muted: #646d75;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Inter', 'Noto Sans Bengali', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+    .bn-hint {
+      font-family: 'Noto Sans Bengali', sans-serif;
+      font-size: 0.85em;
+      font-weight: 500;
+      color: var(--muted);
+      margin-left: 4px;
+    }
+    .side-btn.active .bn-hint,
+    .side-btn:hover .bn-hint {
+      color: rgba(255,255,255,0.82);
+    }
+    .login-wrap {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: linear-gradient(135deg, #2f343f 0%, #1a1d24 100%);
+    }
+    .login-card {
+      width: 100%;
+      max-width: 430px;
+      background: #fff;
+      border-radius: 8px;
+      padding: 28px;
+      box-shadow: 0 18px 45px rgba(0,0,0,0.35);
+      border-top: 5px solid var(--crimson);
+    }
+    .login-card h1 {
+      margin: 12px 0 4px;
+      font-size: 21px;
+      text-align: center;
+    }
+    .login-card p.sub {
+      margin: 0 0 20px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 13.5px;
+    }
+    .form-group { margin-bottom: 14px; }
+    .form-group label {
+      display: block;
+      font-size: 13.5px;
+      font-weight: 600;
+      margin-bottom: 5px;
+    }
+    .form-control {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      font-family: inherit;
+      font-size: 14px;
+    }
+    .form-control:focus {
+      outline: none;
+      border-color: var(--crimson);
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px 16px;
+      border: none;
+      border-radius: 5px;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+    }
+    .btn-primary { background: var(--crimson); color: #fff; }
+    .btn-primary:hover { background: var(--crimson-dark); }
+    .btn-dark { background: var(--slate); color: #fff; }
+    .btn-sm { padding: 6px 10px; font-size: 12.5px; }
+    .btn-danger { background: #dc3545; color: #fff; }
+    .btn-outline { background: #fff; border: 1px solid var(--border); color: var(--text); }
+    .demo-box {
+      margin-top: 16px;
+      background: #f8f9fa;
+      border: 1px dashed #cbd2d9;
+      padding: 10px 12px;
+      border-radius: 5px;
+      font-size: 12.5px;
+      line-height: 1.65;
+    }
+    .alert-err {
+      background: #fde8ea;
+      color: #9b1c26;
+      padding: 9px 12px;
+      border-radius: 4px;
+      font-size: 13px;
+      margin-bottom: 12px;
+      display: none;
+    }
+
+    /* Dashboard Layout */
+    .dash-layout {
+      display: none;
+      min-height: 100vh;
+    }
+    .topbar {
+      background: linear-gradient(90deg, #1b1d26 0%, #282a36 100%);
+      color: #fff;
+      padding: 13px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      border-bottom: 2px solid var(--crimson);
+      box-shadow: 0 2px 10px rgba(0,0,0,0.12);
+    }
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .user-badge {
+      background: rgba(255,255,255,0.12);
+      padding: 5px 12px;
+      border-radius: 20px;
+      font-size: 13px;
+    }
+    .dash-body {
+      display: grid;
+      grid-template-columns: 265px 1fr;
+      min-height: calc(100vh - 58px);
+    }
+    .sidebar {
+      background: #fff;
+      border-right: 1px solid var(--border);
+      padding: 16px 10px;
+    }
+    .side-btn {
+      display: block;
+      width: 100%;
+      text-align: left;
+      padding: 11px 14px;
+      border: none;
+      background: transparent;
+      border-radius: 6px;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      margin-bottom: 4px;
+      color: var(--text);
+    }
+    .side-btn.active, .side-btn:hover {
+      background: var(--crimson);
+      color: #fff;
+    }
+    .main-panel {
+      padding: 22px;
+    }
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+    .stat-card {
+      background: #fff;
+      padding: 18px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--crimson);
+      box-shadow: 0 2px 10px rgba(40,42,54,0.04);
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
+    }
+    .stat-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(40,42,54,0.08);
+    }
+    .stat-card .label { font-size: 13px; color: var(--muted); font-weight: 600; }
+    .stat-card .val { font-size: 28px; font-weight: 800; margin-top: 6px; color: var(--slate); }
+    .panel-card {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 22px;
+      margin-bottom: 22px;
+      box-shadow: 0 2px 12px rgba(40,42,54,0.04);
+    }
+    .panel-card h2 {
+      margin: 0 0 14px;
+      font-size: 18px;
+      border-bottom: 2px solid var(--crimson);
+      padding-bottom: 8px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13.5px;
+    }
+    th, td {
+      text-align: left;
+      padding: 10px 8px;
+      border-bottom: 1px solid var(--border);
+    }
+    th { background: #f8f9fa; font-weight: 700; }
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 12px;
+      font-size: 11.5px;
+      font-weight: 700;
+    }
+    .badge-pub { background: #d4edda; color: #155724; }
+    .badge-draft { background: #fff3cd; color: #856404; }
+    .badge-lead { background: #f8d7da; color: #721c24; }
+    .form-grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: #1b1e23;
+      color: #fff;
+      padding: 11px 18px;
+      border-radius: 6px;
+      font-size: 13.5px;
+      display: none;
+      z-index: 2000;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.25);
+    }
+    @media (max-width: 900px) {
+      .dash-body { grid-template-columns: 1fr; }
+      .stats-grid, .form-grid-2 { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Login View -->
+  <div id="loginView" class="login-wrap">
+    <div class="login-card">
+      <div style="text-align:center;">
+        <img src="/assets/logo.svg" alt="Songbad Saradin" style="height: 48px; margin: 0 auto;" />
+      </div>
+      <h1>News Portal Backend Login <span class="bn-hint">(লগইন)</span></h1>
+      <p class="sub">Sign in with your Login ID &amp; Password</p>
+
+      <div id="loginErr" class="alert-err"></div>
+
+      <form id="loginForm">
+        <div class="form-group">
+          <label for="loginIdInput">Login ID <span class="bn-hint">(লগইন আইডি)</span></label>
+          <input type="text" id="loginIdInput" class="form-control" placeholder="e.g. admin or reporter1" required />
+        </div>
+        <div class="form-group">
+          <label for="passwordInput">Password <span class="bn-hint">(পাসওয়ার্ড)</span></label>
+          <input type="password" id="passwordInput" class="form-control" placeholder="••••••••" required />
+        </div>
+        <button type="submit" class="btn btn-primary" style="width: 100%;">Sign In (লগইন করুন)</button>
+      </form>
+
+      <div class="demo-box">
+        <strong>Default Accounts:</strong><br />
+        • Admin — Login ID: <code>admin</code> | Password: <code>admin123</code><br />
+        • Reporter — Login ID: <code>reporter1</code> | Password: <code>news123</code>
+      </div>
+      <div style="text-align:center; margin-top:14px;">
+        <a href="/" style="font-size:13px; color: var(--crimson); font-weight:600;">← Back to Main Website (মূল ওয়েবসাইট)</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Dashboard View -->
+  <div id="dashView" class="dash-layout">
+    <header class="topbar">
+      <div class="topbar-left">
+        <strong>Songbad Saradin — Admin Dashboard <span class="bn-hint" style="color:#cfd6de;">(ব্যাকএন্ড প্যানেল)</span></strong>
+        <span id="userBadge" class="user-badge"></span>
+      </div>
+      <div class="topbar-right">
+        <a href="/" target="_blank" class="btn btn-outline btn-sm">🌐 View Website (ওয়েবসাইট)</a>
+        <button id="logoutBtn" class="btn btn-primary btn-sm">Logout (লগআউট)</button>
+      </div>
+    </header>
+
+    <div class="dash-body">
+      <aside class="sidebar">
+        <button class="side-btn active" data-pane="articlesPane">📰 All Articles <span class="bn-hint">(সংবাদ তালিকা)</span></button>
+        <button class="side-btn" data-pane="editorPane" id="newArticleTabBtn">✍️ Publish News <span class="bn-hint">(নতুন সংবাদ)</span></button>
+        <button class="side-btn admin-only" data-pane="usersPane">👥 Users &amp; Login IDs <span class="bn-hint">(ইউজার)</span></button>
+        <button class="side-btn admin-only" data-pane="settingsPane">⚙️ Poll &amp; Settings <span class="bn-hint">(সেটিংস)</span></button>
+      </aside>
+
+      <main class="main-panel">
+        <div class="stats-grid">
+          <div class="stat-card"><div class="label">Total Articles <span class="bn-hint">(মোট সংবাদ)</span></div><div class="val" id="statTotal">0</div></div>
+          <div class="stat-card"><div class="label">Published <span class="bn-hint">(প্রকাশিত)</span></div><div class="val" id="statPub">0</div></div>
+          <div class="stat-card"><div class="label">Drafts <span class="bn-hint">(খসড়া)</span></div><div class="val" id="statDraft">0</div></div>
+          <div class="stat-card"><div class="label">Total Views <span class="bn-hint">(মোট ভিউ)</span></div><div class="val" id="statViews">0</div></div>
+        </div>
+
+        <!-- Articles List Pane -->
+        <section id="articlesPane" class="panel-card">
+          <div id="publishSuccessBox" style="display:none; background:#edf7ed; border:1px solid #b7dfb9; border-left:4px solid #1e7e34; border-radius:6px; padding:12px 16px; margin-bottom:14px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+              <div>
+                <strong style="color:#155724;">✓ News Published / Updated! <span class="bn-hint">(সংবাদ প্রকাশিত হয়েছে)</span></strong>
+                <div id="pubBoxTitle" style="font-size:13.5px; margin-top:3px; font-weight:600;"></div>
+                <div id="pubBoxUrl" style="font-size:12px; color:#5c636a; margin-top:2px;"></div>
+              </div>
+              <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                <a id="pubBoxPreviewBtn" href="#" target="_blank" class="btn btn-primary btn-sm">👁️ Preview (দেখুন)</a>
+                <button type="button" id="pubBoxCopyBtn" class="btn btn-outline btn-sm">📋 Copy Link</button>
+                <button type="button" id="pubBoxShareBtn" class="btn btn-dark btn-sm">📤 Photo Card</button>
+              </div>
+            </div>
+          </div>
+
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
+            <h2 style="margin:0; border:none; padding:0;">All News Articles <span class="bn-hint">(সকল সংবাদ)</span></h2>
+            <input type="text" id="adminSearchInput" class="form-control" style="max-width:280px;" placeholder="Search by headline..." />
+          </div>
+          <div style="overflow-x:auto;">
+            <table>
+              <thead>
+                <tr>
+                  <th>Headline <span class="bn-hint">(শিরোনাম)</span></th>
+                  <th>Category <span class="bn-hint">(বিভাগ)</span></th>
+                  <th>Reporter <span class="bn-hint">(প্রতিবেদক)</span></th>
+                  <th>Status <span class="bn-hint">(অবস্থা)</span></th>
+                  <th>Views <span class="bn-hint">(ভিউ)</span></th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="articlesTableBody"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Create / Edit Article Pane -->
+        <section id="editorPane" class="panel-card" style="display:none;">
+          <h2 id="editorHeading">Publish New Article <span class="bn-hint">(নতুন সংবাদ প্রকাশ)</span></h2>
+          <form id="articleForm">
+            <input type="hidden" id="editArticleId" />
+            <div class="form-group">
+              <label>Headline / Title <span class="bn-hint">(সংবাদের শিরোনাম)</span> *</label>
+              <input type="text" id="artTitle" class="form-control" placeholder="Enter news headline..." required />
+            </div>
+            <div class="form-grid-2">
+              <div class="form-group">
+                <label>Category <span class="bn-hint">(বিভাগ)</span> *</label>
+                <select id="artCategory" class="form-control" required>
+                  <option value="জাতীয়">National (জাতীয়)</option>
+                  <option value="রাজনীতি">Politics (রাজনীতি)</option>
+                  <option value="আন্তর্জাতিক">International (আন্তর্জাতিক)</option>
+                  <option value="সারাদেশ">Nationwide / States (সারাদেশ)</option>
+                  <option value="অর্থনীতি">Economy (অর্থনীতি)</option>
+                  <option value="খেলাধুলা">Sports (খেলাধুলা)</option>
+                  <option value="বিনোদন">Entertainment (বিনোদন)</option>
+                  <option value="লাইফস্টাইল">Lifestyle (লাইফস্টাইল)</option>
+                  <option value="তথ্যপ্রযুক্তি">Tech (তথ্যপ্রযুক্তি)</option>
+                  <option value="শিক্ষা">Education (শিক্ষা)</option>
+                  <option value="ধর্ম">Religion (ধর্ম)</option>
+                  <option value="প্রবাস">NRI / Probash (প্রবাস)</option>
+                  <option value="আইন-আদালত">Law &amp; Court (আইন-আদালত)</option>
+                  <option value="চাকরি">Jobs (চাকরি)</option>
+                  <option value="স্বাস্থ্য-চিকিৎসা">Health (স্বাস্থ্য-চিকিৎসা)</option>
+                  <option value="মতামত">Opinion (মতামত)</option>
+                  <option value="আমাদের সংবাদ">Our News (আমাদের সংবাদ)</option>
+                  <option value="ফেসবুক কর্নার">Facebook Corner (ফেসবুক কর্নার)</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Author / Reporter Name <span class="bn-hint">(প্রতিবেদক)</span></label>
+                <input type="text" id="artAuthor" class="form-control" placeholder="Defaults to your profile name" />
+              </div>
+            </div>
+
+            <div class="form-grid-2">
+              <div class="form-group">
+                <label>State <span class="bn-hint">(রাজ্য - Optional)</span></label>
+                <select id="artDivision" class="form-control">
+                  <option value="">-- Select State --</option>
+                  <option value="পশ্চিমবঙ্গ" selected>West Bengal (পশ্চিমবঙ্গ)</option>
+                  <option value="ত্রিপুরা">Tripura (ত্রিপুরা)</option>
+                  <option value="আসাম">Assam (আসাম)</option>
+                  <option value="দিল্লি">Delhi (দিল্লি)</option>
+                  <option value="মহারাষ্ট্র">Maharashtra (মহারাষ্ট্র)</option>
+                  <option value="কর্ণাটক">Karnataka (কর্ণাটক)</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>District <span class="bn-hint">(পশ্চিমবঙ্গের জেলা - Optional)</span></label>
+                <select id="artDistrict" class="form-control">
+                  <option value="">-- Select District --</option>
+                  <option value="কলকাতা">Kolkata (কলকাতা)</option>
+                  <option value="হাওড়া">Howrah (হাওড়া)</option>
+                  <option value="উত্তর ২৪ পরগনা">North 24 Parganas (উত্তর ২৪ পরগনা)</option>
+                  <option value="দক্ষিণ ২৪ পরগনা">South 24 Parganas (দক্ষিণ ২৪ পরগনা)</option>
+                  <option value="হুগলি">Hooghly (হুগলি)</option>
+                  <option value="নদিয়া">Nadia (নদিয়া)</option>
+                  <option value="পূর্ব বর্ধমান">Purba Bardhaman (পূর্ব বর্ধমান)</option>
+                  <option value="পশ্চিম বর্ধমান">Paschim Bardhaman (পশ্চিম বর্ধমান)</option>
+                  <option value="পূর্ব মেদিনীপুর">Purba Medinipur (পূর্ব মেদিনীপুর)</option>
+                  <option value="পশ্চিম মেদিনীপুর">Paschim Medinipur (পশ্চিম মেদিনীপুর)</option>
+                  <option value="ঝাড়গ্রাম">Jhargram (ঝাড়গ্রাম)</option>
+                  <option value="বাঁকুড়া">Bankura (বাঁকুড়া)</option>
+                  <option value="পুরুলিয়া">Purulia (পুরুলিয়া)</option>
+                  <option value="বীরভূম">Birbhum (বীরভূম)</option>
+                  <option value="মুর্শিদাবাদ">Murshidabad (মুর্শিদাবাদ)</option>
+                  <option value="মালদা">Malda (মালদা)</option>
+                  <option value="উত্তর দিনাজপুর">Uttar Dinajpur (উত্তর দিনাজপুর)</option>
+                  <option value="দক্ষিণ দিনাজপুর">Dakshin Dinajpur (দক্ষিণ দিনাজপুর)</option>
+                  <option value="দার্জিলিং">Darjeeling (দার্জিলিং)</option>
+                  <option value="কালিম্পং">Kalimpong (কালিম্পং)</option>
+                  <option value="জলপাইগুড়ি">Jalpaiguri (জলপাইগুড়ি)</option>
+                  <option value="আলিপুরদুয়ার">Alipurduar (আলিপুরদুয়ার)</option>
+                  <option value="কোচবিহার">Cooch Behar (কোচবিহার)</option>
+                  <option value="পশ্চিম ত্রিপুরা (আগরতলা)">Agartala (আগরতলা)</option>
+                  <option value="কাছাড় (শিলচর)">Silchar (শিলচর)</option>
+                  <option value="নয়াদিল্লি">New Delhi (নয়াদিল্লি)</option>
+                  <option value="মুম্বাই">Mumbai (মুম্বাই)</option>
+                  <option value="বেঙ্গালুরু">Bengaluru (বেঙ্গালুরু)</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-grid-2">
+              <div class="form-group">
+                <label>Image URL <span class="bn-hint">(ছবির লিংক)</span></label>
+                <input type="text" id="artImageUrl" class="form-control" placeholder="/assets/news-placeholder.svg" />
+              </div>
+              <div class="form-group">
+                <label>Upload Image <span class="bn-hint">(ছবি আপলোড)</span></label>
+                <input type="file" id="artImageFile" class="form-control" accept="image/*" />
+              </div>
+            </div>
+
+            <div id="imagePreviewWrap" class="form-group" style="display:none;">
+              <label>Image Preview <span class="bn-hint">(ছবির প্রিভিউ)</span></label>
+              <div style="display:flex; align-items:flex-start; gap:12px; background:#f8f9fa; padding:10px; border:1px solid var(--border); border-radius:6px;">
+                <img id="artImagePreview" src="" alt="Preview" style="max-width:240px; max-height:150px; object-fit:cover; border-radius:4px; border:1px solid #dce1e7;" />
+                <button type="button" id="clearImageBtn" class="btn btn-outline btn-sm">Remove (মুছুন)</button>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label>YouTube Video URL <span class="bn-hint">(ভিডিও লিংক - Optional)</span></label>
+              <input type="text" id="artVideoUrl" class="form-control" placeholder="e.g. https://www.youtube.com/watch?v=..." />
+            </div>
+
+            <div class="form-group">
+              <label>Summary <span class="bn-hint">(সংক্ষিপ্ত বিবরণ)</span></label>
+              <textarea id="artSummary" class="form-control" rows="2" placeholder="Short summary of the news..."></textarea>
+            </div>
+            <div class="form-group">
+              <label>Full News Content <span class="bn-hint">(বিস্তারিত সংবাদ)</span> *</label>
+              <div id="fmtToolbar" style="display:flex; flex-wrap:wrap; gap:6px; margin-bottom:6px; background:#f8f9fa; padding:6px 8px; border:1px solid var(--border); border-radius:5px;">
+                <button type="button" class="btn btn-outline btn-sm fmt-btn" data-wrap="**"><b>B</b></button>
+                <button type="button" class="btn btn-outline btn-sm fmt-btn" data-wrap="*"><i>I</i></button>
+                <button type="button" class="btn btn-outline btn-sm fmt-btn" data-prefix="## ">Heading</button>
+                <button type="button" class="btn btn-outline btn-sm fmt-btn" data-prefix="> ">Quote</button>
+                <button type="button" class="btn btn-outline btn-sm fmt-btn" data-prefix="- ">• List</button>
+              </div>
+              <textarea id="artContent" class="form-control" rows="7" placeholder="Write the full article here..." required></textarea>
+            </div>
+
+            <div style="display:flex; flex-wrap:wrap; gap:18px; margin-bottom:16px; align-items:center;">
+              <label><input type="checkbox" id="artFeatured" /> Featured Lead <span class="bn-hint">(লিড নিউজ)</span></label>
+              <label><input type="checkbox" id="artBreaking" /> Breaking Ticker <span class="bn-hint">(ব্রেকিং শিরোনাম)</span></label>
+              <div>
+                <label style="display:inline; margin-right:6px;">Status <span class="bn-hint">(অবস্থা)</span>:</label>
+                <select id="artStatus" class="form-control" style="display:inline-block; width:auto;">
+                  <option value="published">Published (প্রকাশিত)</option>
+                  <option value="draft">Draft (খসড়া)</option>
+                </select>
+              </div>
+            </div>
+
+            <div style="display:flex; gap:10px;">
+              <button type="submit" class="btn btn-primary">Save &amp; Publish (সংরক্ষণ করুন)</button>
+              <button type="button" id="cancelEditBtn" class="btn btn-outline">Cancel (বাতিল)</button>
+            </div>
+          </form>
+        </section>
+
+        <!-- Users Management Pane -->
+        <section id="usersPane" class="panel-card" style="display:none;">
+          <h2>Users &amp; Login ID Management <span class="bn-hint">(ইউজার ও লগইন আইডি)</span></h2>
+          <form id="createUserForm" style="background:#f8f9fa; padding:14px; border-radius:6px; margin-bottom:18px;">
+            <strong style="display:block; margin-bottom:10px;">Create New Reporter / Admin Login ID <span class="bn-hint">(নতুন আইডি তৈরি)</span></strong>
+            <div class="form-grid-2">
+              <div class="form-group">
+                <label>Login ID *</label>
+                <input type="text" id="newLoginId" class="form-control" placeholder="e.g. reporter2" required />
+              </div>
+              <div class="form-group">
+                <label>Full Name <span class="bn-hint">(পূর্ণ নাম)</span> *</label>
+                <input type="text" id="newUserName" class="form-control" placeholder="e.g. Soumya Das" required />
+              </div>
+              <div class="form-group">
+                <label>Password <span class="bn-hint">(পাসওয়ার্ড)</span> *</label>
+                <input type="password" id="newUserPass" class="form-control" required />
+              </div>
+              <div class="form-group">
+                <label>Role <span class="bn-hint">(ভূমিকা)</span></label>
+                <select id="newUserRole" class="form-control">
+                  <option value="reporter">Reporter (রিপোর্টার)</option>
+                  <option value="admin">Admin (অ্যাডমিন)</option>
+                </select>
+              </div>
+            </div>
+            <button type="submit" class="btn btn-primary btn-sm">Create User (ইউজার তৈরি)</button>
+          </form>
+
+          <table>
+            <thead>
+              <tr>
+                <th>Login ID</th>
+                <th>Name <span class="bn-hint">(নাম)</span></th>
+                <th>Role <span class="bn-hint">(ভূমিকা)</span></th>
+                <th>Status <span class="bn-hint">(অবস্থা)</span></th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="usersTableBody"></tbody>
+          </table>
+        </section>
+
+        <!-- Settings & Poll Pane -->
+        <section id="settingsPane" class="panel-card" style="display:none;">
+          <h2>Online Poll &amp; Site Settings <span class="bn-hint">(জরিপ ও সাইট সেটিংস)</span></h2>
+          <form id="pollForm" style="margin-bottom:24px;">
+            <div class="form-group">
+              <label>Online Poll Question <span class="bn-hint">(অনলাইন জরিপের প্রশ্ন)</span></label>
+              <input type="text" id="setPollQ" class="form-control" />
+            </div>
+            <div style="display:flex; gap:10px;">
+              <button type="submit" class="btn btn-primary btn-sm">Update Poll</button>
+              <button type="button" id="resetPollBtn" class="btn btn-dark btn-sm">Reset Votes</button>
+            </div>
+          </form>
+
+          <form id="siteSettingsForm">
+            <div class="form-grid-2">
+              <div class="form-group"><label>Editor &amp; Publisher <span class="bn-hint">(সম্পাদক)</span></label><input type="text" id="setEditor" class="form-control" /></div>
+              <div class="form-group"><label>Phone <span class="bn-hint">(ফোন)</span></label><input type="text" id="setPhone" class="form-control" /></div>
+              <div class="form-group"><label>Email <span class="bn-hint">(ইমেইল)</span></label><input type="text" id="setEmail" class="form-control" /></div>
+              <div class="form-group"><label>Office Address <span class="bn-hint">(ঠিকানা)</span></label><input type="text" id="setAddress" class="form-control" /></div>
+            </div>
+            <button type="submit" class="btn btn-primary btn-sm">Save Site Settings</button>
+          </form>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <dialog id="shareModal" style="border:none; border-radius:10px; padding:22px; max-width:520px; width:92%; box-shadow:0 20px 50px rgba(0,0,0,0.3);">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+      <strong style="font-size:17px;">Share Photo Card &amp; Link <span class="bn-hint">(ফটোকার্ড শেয়ার)</span></strong>
+      <button type="button" id="closeShareModalBtn" class="btn btn-outline btn-sm">✕</button>
+    </div>
+    <div style="text-align:center; margin-bottom:14px;">
+      <canvas id="adminShareCanvas" style="width:100%; max-width:340px; height:auto; border-radius:6px; border:1px solid #dce1e7;"></canvas>
+    </div>
+    <div style="display:flex; flex-wrap:wrap; gap:8px; justify-content:center;">
+      <button type="button" id="adminShareBtn" class="btn btn-primary btn-sm">📤 Share (শেয়ার)</button>
+      <button type="button" id="adminDlCardBtn" class="btn btn-dark btn-sm">📥 Download PNG</button>
+      <button type="button" id="adminCopyLinkBtn" class="btn btn-outline btn-sm">📋 Copy Link</button>
+    </div>
+  </dialog>
+
+  <script src="/js/photocard.js"></script>
+  <script>
+    (function () {
+      "use strict";
+      let dashData = null;
+
+      function showToast(msg) {
+        const t = document.getElementById("toast");
+        t.textContent = msg;
+        t.style.display = "block";
+        setTimeout(() => { t.style.display = "none"; }, 3000);
+      }
+
+      async function api(url, method, body) {
+        const opts = { method: method || "GET", headers: {} };
+        if (body !== undefined) {
+          opts.headers["Content-Type"] = "application/json";
+          opts.body = JSON.stringify(body);
+        }
+        const res = await fetch(url, opts);
+        return await res.json();
+      }
+
+      async function checkAuth() {
+        try {
+          const data = await api("/api/auth/me");
+          if (data.ok && data.user) {
+            enterDashboard(data.user);
+            return;
+          }
+        } catch {}
+        document.getElementById("loginView").style.display = "flex";
+        document.getElementById("dashView").style.display = "none";
+      }
+
+      async function enterDashboard(user) {
+        document.getElementById("loginView").style.display = "none";
+        document.getElementById("dashView").style.display = "block";
+        document.getElementById("userBadge").textContent = `${user.name} (${user.loginId} · ${user.role})`;
+
+        document.querySelectorAll(".admin-only").forEach(el => {
+          el.style.display = user.role === "admin" ? "block" : "none";
+        });
+
+        await refreshDashboard();
+      }
+
+      async function refreshDashboard() {
+        const data = await api("/api/admin/dashboard");
+        if (!data.ok) {
+          let currentShareArticle = null;
+      function openShareModal(article) {
+        currentShareArticle = article;
+        const modal = document.getElementById("shareModal");
+        const canvas = document.getElementById("adminShareCanvas");
+        modal.showModal();
+        SongbadPhotoCard.renderPhotoCard(canvas, article);
+      }
+
+      document.getElementById("closeShareModalBtn").addEventListener("click", () => {
+        document.getElementById("shareModal").close();
+      });
+      document.getElementById("adminShareBtn").addEventListener("click", () => {
+        if (!currentShareArticle) return;
+        SongbadPhotoCard.shareWithPhotoCard(document.getElementById("adminShareCanvas"), currentShareArticle, showToast);
+      });
+      document.getElementById("adminDlCardBtn").addEventListener("click", () => {
+        if (!currentShareArticle) return;
+        SongbadPhotoCard.downloadCanvasPng(document.getElementById("adminShareCanvas"), "news-card-" + currentShareArticle.id + ".png");
+      });
+      document.getElementById("adminCopyLinkBtn").addEventListener("click", async () => {
+        if (!currentShareArticle) return;
+        const url = SongbadPhotoCard.getArticleShareUrl(currentShareArticle.id);
+        try { await navigator.clipboard.writeText(url); showToast("Article link copied!"); } catch { showToast(url); }
+      });
+
+      checkAuth();
+          return;
+        }
+        dashData = data;
+        document.getElementById("statTotal").textContent = data.stats.totalArticles;
+        document.getElementById("statPub").textContent = data.stats.publishedCount;
+        document.getElementById("statDraft").textContent = data.stats.draftCount;
+        document.getElementById("statViews").textContent = data.stats.totalViews;
+
+        renderArticlesTable(data.articles || []);
+        if (data.user.role === "admin") {
+          renderUsersTable(data.users || []);
+          if (data.poll) document.getElementById("setPollQ").value = data.poll.question || "";
+          if (data.settings) {
+            document.getElementById("setEditor").value = data.settings.editorName || "";
+            document.getElementById("setPhone").value = data.settings.phone || "";
+            document.getElementById("setEmail").value = data.settings.email || "";
+            document.getElementById("setAddress").value = data.settings.address || "";
+          }
+        }
+      }
+
+      function renderArticlesTable(articles) {
+        const q = (document.getElementById("adminSearchInput").value || "").toLowerCase();
+        const tbody = document.getElementById("articlesTableBody");
+        tbody.textContent = "";
+
+        articles
+          .filter(a => !q || (a.title || "").toLowerCase().includes(q))
+          .forEach(a => {
+            const tr = document.createElement("tr");
+            const tdTitle = document.createElement("td");
+            tdTitle.textContent = a.title;
+            if (a.isFeatured) {
+              const b = document.createElement("span");
+              b.className = "badge badge-lead";
+              b.style.marginLeft = "6px";
+              b.textContent = "Lead";
+              tdTitle.appendChild(b);
+            }
+
+            const tdCat = document.createElement("td");
+            tdCat.textContent = a.category;
+
+            const tdAuth = document.createElement("td");
+            tdAuth.textContent = a.authorName || a.authorLoginId;
+
+            const tdStatus = document.createElement("td");
+            const st = document.createElement("span");
+            st.className = "badge " + (a.status === "published" ? "badge-pub" : "badge-draft");
+            st.textContent = a.status === "published" ? "Published" : "Draft";
+            tdStatus.appendChild(st);
+
+            const tdViews = document.createElement("td");
+            tdViews.textContent = a.views || 0;
+
+            const tdAct = document.createElement("td");
+            tdAct.style.whiteSpace = "nowrap";
+
+            const previewLink = document.createElement("a");
+            previewLink.href = "/article.html?id=" + encodeURIComponent(a.id);
+            previewLink.target = "_blank";
+            previewLink.className = "btn btn-outline btn-sm";
+            previewLink.textContent = "👁️ Preview";
+
+            const copyLinkBtn = document.createElement("button");
+            copyLinkBtn.className = "btn btn-outline btn-sm";
+            copyLinkBtn.style.marginLeft = "6px";
+            copyLinkBtn.textContent = "🔗 Link";
+            copyLinkBtn.onclick = async () => {
+              const url = SongbadPhotoCard.getArticleShareUrl(a.id);
+              try { await navigator.clipboard.writeText(url); showToast("Link copied: " + url); } catch { showToast(url); }
+            };
+
+            const editBtn = document.createElement("button");
+            editBtn.className = "btn btn-outline btn-sm";
+            editBtn.style.marginLeft = "6px";
+            editBtn.textContent = "Edit";
+            editBtn.onclick = () => startEditArticle(a);
+
+            const shareCardBtn = document.createElement("button");
+            shareCardBtn.className = "btn btn-dark btn-sm";
+            shareCardBtn.style.marginLeft = "6px";
+            shareCardBtn.textContent = "Share Card";
+            shareCardBtn.onclick = () => openShareModal(a);
+
+            const delBtn = document.createElement("button");
+            delBtn.className = "btn btn-danger btn-sm";
+            delBtn.style.marginLeft = "6px";
+            delBtn.textContent = "Delete";
+            delBtn.onclick = async () => {
+              if (!confirm("Are you sure you want to delete this article?")) return;
+              const r = await api("/api/admin/articles/" + encodeURIComponent(a.id), "DELETE");
+              if (r.ok) { showToast("Article deleted."); refreshDashboard(); }
+              else showToast(r.error || "Failed to delete.");
+            };
+
+            tdAct.append(previewLink, copyLinkBtn, editBtn, shareCardBtn, delBtn);
+            tr.append(tdTitle, tdCat, tdAuth, tdStatus, tdViews, tdAct);
+            tbody.appendChild(tr);
+          });
+      }
+
+      function renderUsersTable(users) {
+        const tbody = document.getElementById("usersTableBody");
+        tbody.textContent = "";
+        users.forEach(u => {
+          const tr = document.createElement("tr");
+          const tdId = document.createElement("td"); tdId.textContent = u.loginId;
+          const tdName = document.createElement("td"); tdName.textContent = u.name;
+          const tdRole = document.createElement("td"); tdRole.textContent = u.role;
+          const tdAct = document.createElement("td"); tdAct.textContent = u.active ? "Active" : "Disabled";
+
+          const tdOps = document.createElement("td");
+          const toggleBtn = document.createElement("button");
+          toggleBtn.className = "btn btn-outline btn-sm";
+          toggleBtn.textContent = u.active ? "Disable" : "Enable";
+          toggleBtn.onclick = async () => {
+            const r = await api("/api/admin/users/" + encodeURIComponent(u.id), "PUT", { active: !u.active });
+            if (r.ok) { showToast("User status updated."); refreshDashboard(); }
+          };
+          tdOps.appendChild(toggleBtn);
+          tr.append(tdId, tdName, tdRole, tdAct, tdOps);
+          tbody.appendChild(tr);
+        });
+      }
+
+      function switchPane(paneId) {
+        document.querySelectorAll(".main-panel > section").forEach(s => s.style.display = "none");
+        document.getElementById(paneId).style.display = "block";
+        document.querySelectorAll(".side-btn").forEach(b => b.classList.remove("active"));
+        const btn = document.querySelector(`.side-btn[data-pane="${paneId}"]`);
+        if (btn) btn.classList.add("active");
+      }
+
+      function updateImagePreview(url) {
+        const wrap = document.getElementById("imagePreviewWrap");
+        const img = document.getElementById("artImagePreview");
+        if (url && url.trim() !== "") {
+          img.src = url.trim();
+          wrap.style.display = "block";
+        } else {
+          img.src = "";
+          wrap.style.display = "none";
+        }
+      }
+
+      function startEditArticle(a) {
+        document.getElementById("editorHeading").innerHTML = 'Edit Article <span class="bn-hint">(সংবাদ সম্পাদনা)</span>';
+        document.getElementById("editArticleId").value = a.id;
+        document.getElementById("artTitle").value = a.title || "";
+        document.getElementById("artCategory").value = a.category || "জাতীয়";
+        document.getElementById("artAuthor").value = a.authorName || "";
+        document.getElementById("artDivision").value = a.division || "";
+        document.getElementById("artDistrict").value = a.district || "";
+        document.getElementById("artImageUrl").value = a.imageUrl || "";
+        document.getElementById("artVideoUrl").value = a.videoUrl || "";
+        updateImagePreview(a.imageUrl || "");
+        document.getElementById("artSummary").value = a.summary || "";
+        document.getElementById("artContent").value = a.content || "";
+        document.getElementById("artFeatured").checked = !!a.isFeatured;
+        document.getElementById("artBreaking").checked = !!a.isBreaking;
+        document.getElementById("artStatus").value = a.status || "published";
+        switchPane("editorPane");
+      }
+
+      function resetEditor() {
+        document.getElementById("editorHeading").innerHTML = 'Publish New Article <span class="bn-hint">(নতুন সংবাদ প্রকাশ)</span>';
+        document.getElementById("articleForm").reset();
+        document.getElementById("editArticleId").value = "";
+        updateImagePreview("");
+      }
+
+      document.getElementById("loginForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const errEl = document.getElementById("loginErr");
+        errEl.style.display = "none";
+        const loginId = document.getElementById("loginIdInput").value.trim();
+        const password = document.getElementById("passwordInput").value;
+        const res = await api("/api/auth/login", "POST", { loginId, password });
+        if (res.ok && res.user) {
+          enterDashboard(res.user);
+        } else {
+          errEl.textContent = res.error || "Login failed. Please check your Login ID and password.";
+          errEl.style.display = "block";
+        }
+      });
+
+      document.getElementById("logoutBtn").addEventListener("click", async () => {
+        await api("/api/auth/logout", "POST");
+        let currentShareArticle = null;
+      function openShareModal(article) {
+        currentShareArticle = article;
+        const modal = document.getElementById("shareModal");
+        const canvas = document.getElementById("adminShareCanvas");
+        modal.showModal();
+        SongbadPhotoCard.renderPhotoCard(canvas, article);
+      }
+
+      document.getElementById("closeShareModalBtn").addEventListener("click", () => {
+        document.getElementById("shareModal").close();
+      });
+      document.getElementById("adminShareBtn").addEventListener("click", () => {
+        if (!currentShareArticle) return;
+        SongbadPhotoCard.shareWithPhotoCard(document.getElementById("adminShareCanvas"), currentShareArticle, showToast);
+      });
+      document.getElementById("adminDlCardBtn").addEventListener("click", () => {
+        if (!currentShareArticle) return;
+        SongbadPhotoCard.downloadCanvasPng(document.getElementById("adminShareCanvas"), "news-card-" + currentShareArticle.id + ".png");
+      });
+      document.getElementById("adminCopyLinkBtn").addEventListener("click", async () => {
+        if (!currentShareArticle) return;
+        const url = SongbadPhotoCard.getArticleShareUrl(currentShareArticle.id);
+        try { await navigator.clipboard.writeText(url); showToast("Article link copied!"); } catch { showToast(url); }
+      });
+
+      checkAuth();
+      });
+
+      document.querySelectorAll(".side-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const pane = btn.getAttribute("data-pane");
+          if (pane === "editorPane" && btn.id === "newArticleTabBtn") resetEditor();
+          switchPane(pane);
+        });
+      });
+
+      document.getElementById("adminSearchInput").addEventListener("input", () => {
+        if (dashData) renderArticlesTable(dashData.articles || []);
+      });
+
+      document.querySelectorAll(".fmt-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const ta = document.getElementById("artContent");
+          const start = ta.selectionStart;
+          const end = ta.selectionEnd;
+          const val = ta.value;
+          const sel = val.substring(start, end);
+          const wrap = btn.getAttribute("data-wrap");
+          const prefix = btn.getAttribute("data-prefix");
+          let insert = "";
+          if (wrap) {
+            insert = wrap + (sel || "টেক্সট") + wrap;
+          } else if (prefix) {
+            insert = prefix + (sel || "টেক্সট");
+          }
+          ta.value = val.substring(0, start) + insert + val.substring(end);
+          ta.focus();
+        });
+      });
+
+      document.getElementById("artImageUrl").addEventListener("input", (e) => {
+        updateImagePreview(e.target.value);
+      });
+
+      document.getElementById("clearImageBtn").addEventListener("click", () => {
+        document.getElementById("artImageUrl").value = "";
+        document.getElementById("artImageFile").value = "";
+        updateImagePreview("");
+      });
+
+      document.getElementById("artImageFile").addEventListener("change", (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = async () => {
+          updateImagePreview(reader.result);
+          const res = await api("/api/admin/upload", "POST", { filename: file.name, base64: reader.result });
+          if (res.ok && res.url) {
+            document.getElementById("artImageUrl").value = res.url;
+            updateImagePreview(res.url);
+            showToast("Image uploaded successfully!");
+          } else {
+            showToast(res.error || "Image upload failed.");
+          }
+        };
+        reader.readAsDataURL(file);
+      });
+
+      document.getElementById("articleForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const id = document.getElementById("editArticleId").value;
+        const payload = {
+          title: document.getElementById("artTitle").value,
+          category: document.getElementById("artCategory").value,
+          authorName: document.getElementById("artAuthor").value,
+          division: document.getElementById("artDivision").value,
+          district: document.getElementById("artDistrict").value,
+          imageUrl: document.getElementById("artImageUrl").value,
+          videoUrl: document.getElementById("artVideoUrl").value,
+          summary: document.getElementById("artSummary").value,
+          content: document.getElementById("artContent").value,
+          isFeatured: document.getElementById("artFeatured").checked,
+          isBreaking: document.getElementById("artBreaking").checked,
+          status: document.getElementById("artStatus").value
+        };
+
+        const res = id
+          ? await api("/api/admin/articles/" + encodeURIComponent(id), "PUT", payload)
+          : await api("/api/admin/articles", "POST", payload);
+
+        if (res.ok) {
+          showToast(id ? "Article updated!" : "Article published!");
+          resetEditor();
+          await refreshDashboard();
+          switchPane("articlesPane");
+          if (res.article) {
+            const artUrl = SongbadPhotoCard.getArticleShareUrl(res.article.id);
+            document.getElementById("pubBoxTitle").textContent = res.article.title;
+            document.getElementById("pubBoxUrl").textContent = artUrl;
+            document.getElementById("pubBoxPreviewBtn").href = "/article.html?id=" + encodeURIComponent(res.article.id);
+            document.getElementById("pubBoxCopyBtn").onclick = async () => {
+              try { await navigator.clipboard.writeText(artUrl); showToast("Link copied!"); } catch { showToast(artUrl); }
+            };
+            document.getElementById("pubBoxShareBtn").onclick = () => openShareModal(res.article);
+            document.getElementById("publishSuccessBox").style.display = "block";
+          }
+        } else {
+          showToast(res.error || "Failed to save article.");
+        }
+      });
+
+      document.getElementById("cancelEditBtn").addEventListener("click", () => {
+        resetEditor();
+        switchPane("articlesPane");
+      });
+
+      document.getElementById("createUserForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const res = await api("/api/admin/users", "POST", {
+          loginId: document.getElementById("newLoginId").value,
+          name: document.getElementById("newUserName").value,
+          password: document.getElementById("newUserPass").value,
+          role: document.getElementById("newUserRole").value
+        });
+        if (res.ok) {
+          showToast("New Login ID created!");
+          document.getElementById("createUserForm").reset();
+          refreshDashboard();
+        } else {
+          showToast(res.error || "Failed to create user.");
+        }
+      });
+
+      document.getElementById("pollForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const res = await api("/api/admin/poll", "PUT", { question: document.getElementById("setPollQ").value });
+        if (res.ok) showToast("Poll updated!");
+      });
+
+      document.getElementById("resetPollBtn").addEventListener("click", async () => {
+        const res = await api("/api/admin/poll", "PUT", { reset: true });
+        if (res.ok) showToast("Poll votes reset!");
+      });
+
+      document.getElementById("siteSettingsForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const res = await api("/api/admin/settings", "PUT", {
+          editorName: document.getElementById("setEditor").value,
+          phone: document.getElementById("setPhone").value,
+          email: document.getElementById("setEmail").value,
+          address: document.getElementById("setAddress").value
+        });
+        if (res.ok) showToast("Site settings saved!");
+      });
+
+      let currentShareArticle = null;
+      function openShareModal(article) {
+        currentShareArticle = article;
+        const modal = document.getElementById("shareModal");
+        const canvas = document.getElementById("adminShareCanvas");
+        modal.showModal();
+        SongbadPhotoCard.renderPhotoCard(canvas, article);
+      }
+
+      document.getElementById("closeShareModalBtn").addEventListener("click", () => {
+        document.getElementById("shareModal").close();
+      });
+      document.getElementById("adminShareBtn").addEventListener("click", () => {
+        if (!currentShareArticle) return;
+        SongbadPhotoCard.shareWithPhotoCard(document.getElementById("adminShareCanvas"), currentShareArticle, showToast);
+      });
+      document.getElementById("adminDlCardBtn").addEventListener("click", () => {
+        if (!currentShareArticle) return;
+        SongbadPhotoCard.downloadCanvasPng(document.getElementById("adminShareCanvas"), "news-card-" + currentShareArticle.id + ".png");
+      });
+      document.getElementById("adminCopyLinkBtn").addEventListener("click", async () => {
+        if (!currentShareArticle) return;
+        const url = SongbadPhotoCard.getArticleShareUrl(currentShareArticle.id);
+        try { await navigator.clipboard.writeText(url); showToast("Article link copied!"); } catch { showToast(url); }
+      });
+
+      checkAuth();
+    })();
+  </script>
+</body>
+</html>
