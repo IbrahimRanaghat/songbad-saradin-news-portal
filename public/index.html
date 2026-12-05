@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>সংবাদ সারাদিন - ‘বাংলায় খবর - বাংলার খবর’</title>
+  <link rel="icon" type="image/svg+xml" href="/assets/icon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;500;600;700;800&family=Noto+Serif+Bengali:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+  <!-- Slide-out Drawer -->
+  <div id="drawerBackdrop" class="drawer-backdrop"></div>
+  <aside id="hamburgerDrawer" class="hamburger-container" aria-label="সাইড মেনু">
+    <div class="drawer-header">
+      <img src="/assets/logo.svg" alt="সংবাদ সারাদিন" style="height: 40px;" />
+      <button id="closeDrawerBtn" class="icon-btn" aria-label="মেনু বন্ধ করুন">✕</button>
+    </div>
+    <ul class="drawer-links" id="drawerLinks">
+      <li><a href="/" data-cat="">প্রচ্ছদ</a></li>
+      <li><a href="#cat-জাতীয়" data-cat="জাতীয়">জাতীয়</a></li>
+      <li><a href="#cat-রাজনীতি" data-cat="রাজনীতি">রাজনীতি</a></li>
+      <li><a href="#cat-আন্তর্জাতিক" data-cat="আন্তর্জাতিক">আন্তর্জাতিক</a></li>
+      <li><a href="#cat-সারাদেশ" data-cat="সারাদেশ">সারাদেশ</a></li>
+      <li><a href="#cat-খেলাধুলা" data-cat="খেলাধুলা">খেলাধুলা</a></li>
+      <li><a href="#cat-বিনোদন" data-cat="বিনোদন">বিনোদন</a></li>
+      <li><a href="#cat-শিক্ষা" data-cat="শিক্ষা">শিক্ষা</a></li>
+      <li><a href="/admin.html">অ্যাডমিন / রিপোর্টার লগইন</a></li>
+    </ul>
+    <div class="drawer-utility-grid">
+      <a href="#footerInfo">আমাদের সম্পর্কে</a>
+      <a href="#footerInfo">যোগাযোগ</a>
+      <a href="#latestWidget">আর্কাইভ</a>
+      <a href="/admin.html">নিউজ প্যানেল</a>
+    </div>
+  </aside>
+
+  <!-- Header Top -->
+  <header class="pitw_headerTop">
+    <div class="container">
+      <div class="header-top-grid">
+        <div class="header-left">
+          <div class="header-tools">
+            <button id="openDrawerBtn" class="icon-btn" aria-label="মেনু খুলুন" title="মেনু">☰</button>
+            <button id="toggleSearchBtn" class="icon-btn" aria-label="খুঁজুন" title="সংবাদ খুঁজুন">🔍</button>
+            <button id="darkModeBtn" class="icon-btn" aria-label="ডার্ক মোড" title="ডার্ক / লাইট মোড">🌙</button>
+          </div>
+          <div id="headerDate" class="header-date"></div>
+        </div>
+
+        <a href="/" class="masthead-logo" id="logoHomeLink">
+          <img src="/assets/logo.svg" alt="সংবাদ সারাদিন" />
+        </a>
+
+        <div class="header-right">
+          <div class="social-pills">
+            <a href="#" class="social-circle sc-fb" aria-label="Facebook">f</a>
+            <a href="#" class="social-circle sc-tw" aria-label="Twitter">t</a>
+            <a href="#" class="social-circle sc-ig" aria-label="Instagram">ig</a>
+            <a href="#" class="social-circle sc-yt" aria-label="YouTube">▶</a>
+            <a href="#" class="social-circle sc-rss" aria-label="RSS">ツ</a>
+          </div>
+          <a href="/admin.html" class="login-pill-btn">🔐 Login / Admin</a>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Expandable Search Bar -->
+  <div id="searchDrawer" class="search-drawer">
+    <div class="container">
+      <form id="searchForm" class="search-form">
+        <input type="text" id="searchInput" placeholder="সংবাদের শিরোনাম বা বিষয় লিখে খুঁজুন..." />
+        <button type="submit">খুঁজুন</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Sticky Navigation Bar -->
+  <nav class="PrimeItWorld_nav" aria-label="মূল নেভিগেশন">
+    <div class="container">
+      <ul class="nav-list" id="mainNavList">
+        <li class="nav-item"><a href="/" class="nav-link active" data-cat="">🏠</a></li>
+        <li class="nav-item"><a href="#cat" class="nav-link" data-cat="জাতীয়">জাতীয়</a></li>
+        <li class="nav-item"><a href="#cat" class="nav-link" data-cat="রাজনীতি">রাজনীতি</a></li>
+        <li class="nav-item"><a href="#cat" class="nav-link" data-cat="আন্তর্জাতিক">আন্তর্জাতিক</a></li>
+        <li class="nav-item"><a href="#cat" class="nav-link" data-cat="সারাদেশ">সারাদেশ ▾</a></li>
+        <li class="nav-item"><a href="#cat" class="nav-link" data-cat="অর্থনীতি">অর্থনীতি</a></li>
+        <li class="nav-item"><a href="#cat" class="nav-link" data-cat="খেলাধুলা">খেলাধুলা</a></li>
+        <li class="nav-item"><a href="#cat" class="nav-link" data-cat="বিনোদন">বিনোদন</a></li>
+        <li class="nav-item"><a href="#cat" class="nav-link" data-cat="লাইফস্টাইল">লাইফস্টাইল</a></li>
+        <li class="nav-item"><a href="#cat" class="nav-link" data-cat="তথ্যপ্রযুক্তি">তথ্যপ্রযুক্তি</a></li>
+        <li class="nav-item"><a href="#cat" class="nav-link" data-cat="শিক্ষা">শিক্ষা</a></li>
+        <li class="nav-item"><a href="#cat" class="nav-link" data-cat="ধর্ম">ধর্ম</a></li>
+        <li class="nav-item"><a href="#cat" class="nav-link" data-cat="প্রবাস">প্রবাস</a></li>
+        <li class="nav-item">
+          <button type="button" class="nav-link">অন্যান্য ▾</button>
+          <div class="nav-dropdown-menu">
+            <a href="#cat" data-cat="আইন-আদালত">আইন-আদালত</a>
+            <a href="#cat" data-cat="চাকরি">চাকরি</a>
+            <a href="#cat" data-cat="স্বাস্থ্য-চিকিৎসা">স্বাস্থ্য-চিকিৎসা</a>
+            <a href="#cat" data-cat="মতামত">মতামত</a>
+            <a href="#cat" data-cat="আমাদের সংবাদ">আমাদের সংবাদ</a>
+            <a href="#cat" data-cat="ফেসবুক কর্নার">ফেসবুক কর্নার</a>
+          </div>
+        </li>
+      </ul>
+    </div>
+  </nav>
+
+  <!-- Main Content -->
+  <main class="page-main">
+    <div class="container">
+      <!-- Dynamic Filter/Search View (Hidden by default) -->
+      <section id="filterView" class="content-box" style="display: none;">
+        <div class="section-heading">
+          <h2 id="filterTitle">সংবাদ তালিকা</h2>
+          <button id="backHomeBtn" class="login-pill-btn" style="border:none; cursor:pointer;">প্রচ্ছদে ফিরে যান</button>
+        </div>
+        <div id="filterResultsGrid" class="grid-4-col"></div>
+      </section>
+
+      <!-- Homepage Sections -->
+      <div id="homeSections">
+        <!-- Hero 3-Column Lead Box -->
+        <section class="content-box">
+          <div class="pitw_leadBox" id="heroLeadBox">
+            <div id="heroColLeft"></div>
+            <div id="heroColCenter"></div>
+            <div id="heroColRight"></div>
+          </div>
+        </section>
+
+        <!-- জাতীয় + Sidebar (সর্বশেষ / সর্বাধিক পঠিত) -->
+        <section class="content-box">
+          <div class="grid-8-4">
+            <div>
+              <div class="section-heading">
+                <h2>জাতীয়</h2>
+                <a href="#cat" class="more-link" data-cat="জাতীয়">সব খবর ▸</a>
+              </div>
+              <div id="nationalGrid" class="grid-2-col"></div>
+            </div>
+
+            <aside id="latestWidget">
+              <div class="tab-header">
+                <button class="tab-btn active" data-tab="latest">সর্বশেষ সংবাদ</button>
+                <button class="tab-btn" data-tab="mostRead">সর্বাধিক পঠিত</button>
+              </div>
+              <ul id="tabNewsList" class="compact-list tab-list-scroll"></ul>
+              <button id="todayLatestBtn" class="archive-btn">আজকের সর্বশেষ</button>
+            </aside>
+          </div>
+        </section>
+
+        <!-- রাজনীতি (4-Col) -->
+        <section class="content-box">
+          <div class="section-heading">
+            <h2>রাজনীতি</h2>
+            <a href="#cat" class="more-link" data-cat="রাজনীতি">সব খবর ▸</a>
+          </div>
+          <div id="politicsGrid" class="grid-4-col"></div>
+        </section>
+
+        <!-- আন্তর্জাতিক (4-Col) -->
+        <section class="content-box">
+          <div class="section-heading">
+            <h2>আন্তর্জাতিক</h2>
+            <a href="#cat" class="more-link" data-cat="আন্তর্জাতিক">সব খবর ▸</a>
+          </div>
+          <div id="internationalGrid" class="grid-4-col"></div>
+        </section>
+
+        <!-- বিনোদন + অর্থনীতি -->
+        <section class="content-box">
+          <div class="grid-8-4">
+            <div>
+              <div class="section-heading">
+                <h2>বিনোদন</h2>
+                <a href="#cat" class="more-link" data-cat="বিনোদন">সব খবর ▸</a>
+              </div>
+              <div id="entertainmentGrid" class="grid-2-col"></div>
+            </div>
+            <div>
+              <div class="section-heading">
+                <h2>অর্থনীতি</h2>
+                <a href="#cat" class="more-link" data-cat="অর্থনীতি">সব খবর ▸</a>
+              </div>
+              <ul id="economyList" class="compact-list"></ul>
+            </div>
+          </div>
+        </section>
+
+        <!-- খেলাধুলা + লাইফস্টাইল -->
+        <section class="content-box">
+          <div class="grid-8-4">
+            <div>
+              <div class="section-heading">
+                <h2>খেলাধুলা</h2>
+                <a href="#cat" class="more-link" data-cat="খেলাধুলা">সব খবর ▸</a>
+              </div>
+              <div id="sportsGrid" class="grid-2-col"></div>
+            </div>
+            <div>
+              <div class="section-heading">
+                <h2>লাইফস্টাইল</h2>
+                <a href="#cat" class="more-link" data-cat="লাইফস্টাইল">সব খবর ▸</a>
+              </div>
+              <ul id="lifestyleList" class="compact-list"></ul>
+            </div>
+          </div>
+        </section>
+
+        <!-- সারাদেশ + আপনার এলাকার খবর -->
+        <section class="content-box">
+          <div class="grid-8-4">
+            <div>
+              <div class="section-heading">
+                <h2>সারাদেশ</h2>
+                <a href="#cat" class="more-link" data-cat="সারাদেশ">সব খবর ▸</a>
+              </div>
+              <div id="countryGrid" class="grid-2-col"></div>
+            </div>
+            <div>
+              <div class="section-heading">
+                <h2>আপনার এলাকার খবর</h2>
+              </div>
+              <div class="area-finder-box">
+                <select id="divisionSelect">
+                  <option value="">-রাজ্য (State)-</option>
+                  <option value="পশ্চিমবঙ্গ">পশ্চিমবঙ্গ</option>
+                  <option value="ত্রিপুরা">ত্রিপুরা</option>
+                  <option value="আসাম">আসাম</option>
+                  <option value="দিল্লি">দিল্লি</option>
+                  <option value="মহারাষ্ট্র">মহারাষ্ট্র</option>
+                  <option value="কর্ণাটক">কর্ণাটক</option>
+                </select>
+                <select id="districtSelect">
+                  <option value="">-জেলা (District)-</option>
+                </select>
+                <select id="upazilaSelect">
+                  <option value="">-শহর / এলাকা-</option>
+                </select>
+                <button id="areaSearchBtn" type="button">খুঁজুন</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- তথ্যপ্রযুক্তি (4-Col) -->
+        <section class="content-box">
+          <div class="section-heading">
+            <h2>তথ্যপ্রযুক্তি</h2>
+            <a href="#cat" class="more-link" data-cat="তথ্যপ্রযুক্তি">সব খবর ▸</a>
+          </div>
+          <div id="techGrid" class="grid-4-col"></div>
+        </section>
+
+        <!-- শিক্ষা / আইন-আদালত / চাকরি -->
+        <section class="content-box">
+          <div class="grid-3-col">
+            <div>
+              <div class="section-heading"><h2>শিক্ষা</h2></div>
+              <ul id="eduList" class="compact-list"></ul>
+            </div>
+            <div>
+              <div class="section-heading"><h2>আইন-আদালত</h2></div>
+              <ul id="lawList" class="compact-list"></ul>
+            </div>
+            <div>
+              <div class="section-heading"><h2>চাকরি</h2></div>
+              <ul id="jobsList" class="compact-list"></ul>
+            </div>
+          </div>
+        </section>
+
+        <!-- স্বাস্থ্য-চিকিৎসা / প্রবাস / ধর্ম -->
+        <section class="content-box">
+          <div class="grid-3-col">
+            <div>
+              <div class="section-heading"><h2>স্বাস্থ্য-চিকিৎসা</h2></div>
+              <ul id="healthList" class="compact-list"></ul>
+            </div>
+            <div>
+              <div class="section-heading"><h2>প্রবাস</h2></div>
+              <ul id="probashList" class="compact-list"></ul>
+            </div>
+            <div>
+              <div class="section-heading"><h2>ধর্ম</h2></div>
+              <ul id="religionList" class="compact-list"></ul>
+            </div>
+          </div>
+        </section>
+
+        <!-- মতামত + আমাদের সংবাদ -->
+        <section class="content-box">
+          <div class="grid-8-4">
+            <div>
+              <div class="section-heading"><h2>আমাদের সংবাদ</h2></div>
+              <div id="ourNewsGrid" class="grid-2-col"></div>
+            </div>
+            <div>
+              <div class="section-heading"><h2>মতামত</h2></div>
+              <ul id="opinionList" class="compact-list"></ul>
+            </div>
+          </div>
+        </section>
+
+        <!-- ভিডিও গ্যালারি -->
+        <section class="content-box" id="videoGallerySection" style="display:none;">
+          <div class="section-heading">
+            <h2>ভিডিও গ্যালারি</h2>
+          </div>
+          <div id="videoGalleryGrid" class="grid-3-col"></div>
+        </section>
+
+        <!-- আজকের রাশিফল + অনলাইন জরিপ -->
+        <section class="content-box">
+          <div class="grid-8-4">
+            <div>
+              <div class="section-heading"><h2>আজকের রাশিফল</h2></div>
+              <div class="zodiac-pills" id="zodiacPills"></div>
+              <div class="zodiac-reading" id="zodiacReading"></div>
+            </div>
+            <div>
+              <div class="section-heading"><h2>অনলাইন জরিপ</h2></div>
+              <div class="poll-box">
+                <div id="pollQuestion" class="poll-question"></div>
+                <label class="poll-option">
+                  <input type="radio" name="pollVote" value="yes" checked /> হ্যাঁ
+                </label>
+                <label class="poll-option">
+                  <input type="radio" name="pollVote" value="no" /> না
+                </label>
+                <div class="poll-actions">
+                  <button id="votePollBtn" class="poll-btn" type="button">ভোট দিন</button>
+                </div>
+                <div id="pollResults" class="poll-results"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer class="primeItWorld_footer" id="footerInfo">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <img src="/assets/logo.svg" alt="সংবাদ সারাদিন" style="height: 56px;" />
+        </div>
+        <div class="footer-info">
+          <strong>সম্পাদক ও প্রকাশক:</strong> <span id="footerEditor">অনির্বাণ চট্টোপাধ্যায়</span><br />
+          <strong>ঠিকানা:</strong> <span id="footerAddress">৪২/বি ধর্মতলা স্ট্রিট, কলকাতা-৭০০০১৩, পশ্চিমবঙ্গ, ভারত</span>
+        </div>
+        <div class="footer-info">
+          <strong>ইমেইল:</strong> <span id="footerEmail">info@songbadsaradin.in</span><br />
+          <strong>ফোন:</strong> <span id="footerPhone">+৯১-৯৮৩০১-০০০৭৭</span>
+        </div>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <div class="container footer-bottom-flex">
+        <div id="footerCopyright">২০২০-২০২৬ সংবাদ সারাদিন (ভারত) সর্বস্বত্ব সংরক্ষিত</div>
+        <div>আধুনিক নিউজ পোর্টাল ও ব্যাকএন্ড সিস্টেম</div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Fixed Bottom Breaking News Ticker -->
+  <div class="breaking-ticker-bar">
+    <div class="scroll_heading">শিরোনাম</div>
+    <div class="scroll_content">
+      <div id="tickerTrack" class="ticker-track"></div>
+    </div>
+  </div>
+
+  <script src="/js/app.js"></script>
+</body>
+</html>
