@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120" role="img" aria-label="সংবাদ সারাদিন আইকন">
+  <defs>
+    <linearGradient id="brandRedGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#ff0006"/>
+      <stop offset="100%" stop-color="#c20000"/>
+    </linearGradient>
+  </defs>
+  <rect x="4" y="4" width="112" height="112" rx="22" fill="url(#brandRedGrad)"/>
+  <g transform="translate(14, 14) scale(0.92)" fill="#ffffff">
+    <!-- Wing -->
+    <path d="M 16 14 C 38 14, 54 28, 54 49 C 33 47, 18 33, 16 14 Z"/>
+    <!-- Bird Body -->
+    <path d="M 12 61 C 25 65, 36 62, 46 49 C 53 40, 61 41, 66 49 C 59 50, 55 56, 49 66 C 40 79, 21 79, 12 61 Z"/>
+    <!-- Vertical Stem -->
+    <path d="M 65 24 Q 65 12 77 12 L 83 12 L 83 78 Q 83 88 73 88 L 65 88 Z"/>
+  </g>
+</svg>
