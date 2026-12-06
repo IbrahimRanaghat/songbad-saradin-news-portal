@@ -1,0 +1,175 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ===============================================================
+    // Assumed Data Model
+    // ===============================================================
+    //
+    // This security rules file assumes the following data structures:
+    //
+    // Collection: users
+    // Document ID: {userId} (must match Firebase Auth UID)
+    // Fields:
+    //   - uid: string (required, immutable, must equal userId and request.auth.uid, 1..128 chars)
+    //   - fullName: string (required, 0..120 chars)
+    //   - email: string (required, empty or valid email <= 254 chars)
+    //   - phoneNumber: string (required, 0..30 chars)
+    //   - photoURL: string (required, empty or valid http/https URL <= 2048 chars)
+    //   - authProvider: string (required, e.g. "google", "phone", "google,phone", 1..50 chars)
+    //   - emailVerified: bool (required)
+    //   - phoneVerified: bool (required)
+    //   - role: string (required, "user" or "admin"; immutable for non-admins, must be "user" on create)
+    //   - createdAt: timestamp (required, immutable, must be recent on create)
+    //   - lastLoginAt: timestamp (required)
+    //
+    // ===============================================================
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+
+    // Check if the user is authenticated
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    // Check if user owns the resource (for user-owned documents)
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    // Check if user is owner based on document's uid field
+    function isDocOwner() {
+      return isAuthenticated() && request.auth.uid == resource.data.uid;
+    }
+
+    // Check if the authenticated user has an admin role in Firestore
+    function isAdmin() {
+      return isAuthenticated() &&
+        exists(/databases/$(database)/documents/users/$(request.auth.uid)) &&
+        get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin';
+    }
+
+    // Verify UID hasn't been tampered with on create
+    function uidUnchanged() {
+      return !('uid' in request.resource.data) ||
+        request.resource.data.uid == request.auth.uid;
+    }
+
+    // Ensure uid field is not modified on update
+    function uidNotModified() {
+      return !('uid' in request.resource.data) ||
+        request.resource.data.uid == resource.data.uid;
+    }
+
+    // Validate required fields exist
+    function hasRequiredFields(fields) {
+      return request.resource.data.keys().hasAll(fields);
+    }
+
+    // Validate that the document contains only the allowed fields
+    function hasOnlyAllowedFields(fields) {
+      return request.resource.data.keys().hasOnly(fields);
+    }
+
+    // Validate that the document hasn't changed in immutable fields
+    function areImmutableFieldsUnchanged(fields) {
+      return !request.resource.data.diff(resource.data).affectedKeys().hasAny(fields);
+    }
+
+    // Validate string length
+    function validStringLength(field, minLen, maxLen) {
+      return request.resource.data[field] is string &&
+        request.resource.data[field].size() >= minLen &&
+        request.resource.data[field].size() <= maxLen;
+    }
+
+    // Validate URL format (must start with https:// or http://)
+    function isValidUrl(url) {
+      return url is string &&
+        (url.matches("^https://.*") || url.matches("^http://.*"));
+    }
+
+    // Validate email format
+    function isValidEmail(email) {
+      return email is string &&
+        email.matches("^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$");
+    }
+
+    // Validate that a timestamp is recent (within 5 minutes of request time)
+    function isRecent(time) {
+      return time is timestamp &&
+        time > request.time - duration.value(5, 'm') &&
+        time <= request.time + duration.value(1, 'm');
+    }
+
+    // ===============================================================
+    // Domain Validators
+    // ===============================================================
+
+    function isValidUser(data) {
+      let allowedFields = [
+        'uid',
+        'fullName',
+        'email',
+        'phoneNumber',
+        'photoURL',
+        'authProvider',
+        'emailVerified',
+        'phoneVerified',
+        'role',
+        'createdAt',
+        'lastLoginAt'
+      ];
+      return hasRequiredFields(allowedFields) &&
+        hasOnlyAllowedFields(allowedFields) &&
+        data.uid is string && data.uid.size() > 0 && data.uid.size() <= 128 &&
+        data.fullName is string && data.fullName.size() <= 120 &&
+        data.email is string && (data.email == '' || (data.email.size() <= 254 && isValidEmail(data.email))) &&
+        data.phoneNumber is string && data.phoneNumber.size() <= 30 &&
+        data.photoURL is string && (data.photoURL == '' || (data.photoURL.size() <= 2048 && isValidUrl(data.photoURL))) &&
+        data.authProvider is string && data.authProvider.size() > 0 && data.authProvider.size() <= 50 &&
+        data.emailVerified is bool &&
+        data.phoneVerified is bool &&
+        data.role is string && data.role in ['user', 'admin'] &&
+        data.createdAt is timestamp &&
+        data.lastLoginAt is timestamp;
+    }
+
+    // ===============================================================
+    // Collection Rules
+    // ===============================================================
+
+    match /users/{userId} {
+      // Users can read their own document; admins can get and list all users
+      allow get: if isOwner(userId) || isAdmin();
+      allow list: if isAdmin();
+
+      // Authenticated users can create their own profile ONLY with role == 'user'
+      allow create: if isOwner(userId) &&
+        isValidUser(request.resource.data) &&
+        uidUnchanged() &&
+        request.resource.data.uid == userId &&
+        request.resource.data.role == 'user' &&
+        isRecent(request.resource.data.createdAt) &&
+        isRecent(request.resource.data.lastLoginAt);
+
+      // Owners can update their own profile/login info (cannot change role, uid, or createdAt);
+      // Admins can update user roles and profiles (cannot change uid or createdAt).
+      allow update: if (isOwner(userId) || isAdmin()) &&
+        isValidUser(request.resource.data) &&
+        uidNotModified() &&
+        areImmutableFieldsUnchanged(['uid', 'createdAt']) &&
+        (isAdmin() || areImmutableFieldsUnchanged(['role']));
+
+      // Prevent client-side user document deletion
+      allow delete: if false;
+    }
+
+    // Default deny all other collections and paths
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
