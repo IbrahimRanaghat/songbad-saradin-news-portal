@@ -62,7 +62,8 @@
             <a href="#" class="social-circle sc-yt" aria-label="YouTube">▶</a>
             <a href="#" class="social-circle sc-rss" aria-label="RSS">ツ</a>
           </div>
-          <a href="/admin.html" class="login-pill-btn">🔐 Login / Admin</a>
+          <a href="/login.html" id="userAuthBtn" class="login-pill-btn" style="background:var(--dark-slate); box-shadow:none;">👤 Sign In</a>
+          <a href="/admin.html" class="login-pill-btn">🔐 Admin</a>
         </div>
       </div>
     </div>
@@ -380,5 +381,20 @@
   </div>
 
   <script src="/js/app.js"></script>
+  <script type="module">
+    import { auth, isFirebaseConfigured, onAuthStateChanged } from "/js/firebase-auth-service.js";
+    const btn = document.getElementById("userAuthBtn");
+    if (btn && isFirebaseConfigured()) {
+      onAuthStateChanged(auth, (user) => {
+        if (user) {
+          btn.href = "/dashboard.html";
+          btn.textContent = "👤 " + (user.displayName || user.phoneNumber || "My Account");
+        } else {
+          btn.href = "/login.html";
+          btn.textContent = "👤 Sign In";
+        }
+      });
+    }
+  </script>
 </body>
 </html>
