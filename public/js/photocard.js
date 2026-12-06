@@ -62,7 +62,7 @@
 
     // Top-right Brand Logo
     try {
-      const logo = await loadImage("/assets/logo.svg");
+      const logo = await loadImage("./assets/logo.svg");
       const logoH = 68;
       const logoW = (logo.width / logo.height) * logoH || 300;
       ctx.drawImage(logo, W - 48 - logoW, 34, logoW, logoH);
@@ -78,10 +78,10 @@
     const imgH = 570;
     let photo = null;
     try {
-      photo = await loadImage(article.imageUrl || "/assets/news-placeholder.svg");
+      photo = await loadImage(article.imageUrl || "./assets/news-placeholder.svg");
     } catch {
       try {
-        photo = await loadImage("/assets/news-placeholder.svg");
+        photo = await loadImage("./assets/news-placeholder.svg");
       } catch {
         photo = null;
       }
@@ -136,7 +136,7 @@
   }
 
   function getArticleShareUrl(articleId) {
-    return window.location.origin + "/article.html?id=" + encodeURIComponent(articleId);
+    return new URL("./article.html?id=" + encodeURIComponent(articleId), window.location.href).href;
   }
 
   function downloadCanvasPng(canvas, filename) {
