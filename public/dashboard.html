@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>My Account Dashboard - সংবাদ সারাদিন (Songbad Saradin)</title>
-  <link rel="icon" type="image/svg+xml" href="/assets/icon.svg" />
+  <link rel="icon" type="image/svg+xml" href="./assets/icon.svg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Bengali:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -144,12 +144,12 @@
 <body>
   <header class="topbar">
     <div class="topbar-brand">
-      <img src="/assets/icon.svg" alt="Icon" style="height:30px;" />
+      <img src="./assets/icon.svg" alt="Icon" style="height:30px;" />
       <span>সংবাদ সারাদিন — User Dashboard</span>
     </div>
     <div class="topbar-actions">
-      <a href="/" class="btn btn-outline">📰 News Portal</a>
-      <a id="adminLinkBtn" href="/admin.html" class="btn btn-outline" style="display:none;">⚙️ Admin Panel</a>
+      <a href="./" class="btn btn-outline">📰 News Portal</a>
+      <a id="adminLinkBtn" href="./admin.html" class="btn btn-outline" style="display:none;">⚙️ Admin Panel</a>
       <button id="logoutBtn" type="button" class="btn btn-primary">Logout</button>
     </div>
   </header>
@@ -160,7 +160,7 @@
 
     <section class="card" id="profileCard">
       <div class="profile-header">
-        <img id="userAvatar" class="avatar" src="/assets/icon.svg" alt="Profile Photo" />
+        <img id="userAvatar" class="avatar" src="./assets/icon.svg" alt="Profile Photo" />
         <div>
           <h2 id="userName" style="margin:0 0 6px;">Loading profile...</h2>
           <div id="userBadges"></div>
@@ -214,7 +214,7 @@
       sendLinkPhoneOtp,
       logoutFirebase,
       friendlyAuthError
-    } from "/js/firebase-auth-service.js";
+    } from "./js/firebase-auth-service.js";
 
     const errBox = document.getElementById("errBox");
     const okBox = document.getElementById("okBox");
@@ -236,7 +236,7 @@
 
     function renderProfile(user, profile) {
       document.getElementById("userName").textContent = (profile && profile.fullName) || user.displayName || "User";
-      document.getElementById("userAvatar").src = (profile && profile.photoURL) || user.photoURL || "/assets/icon.svg";
+      document.getElementById("userAvatar").src = (profile && profile.photoURL) || user.photoURL || "./assets/icon.svg";
       document.getElementById("valUid").textContent = user.uid;
       document.getElementById("valEmail").textContent = (profile && profile.email) || user.email || "Not linked";
       document.getElementById("valPhone").textContent = (profile && profile.phoneNumber) || user.phoneNumber || "Not linked";
@@ -273,11 +273,11 @@
     }
 
     if (!isFirebaseConfigured()) {
-      window.location.replace("/login.html");
+      window.location.replace("./login.html");
     } else {
       onAuthStateChanged(auth, async (user) => {
         if (!user) {
-          window.location.replace("/login.html");
+          window.location.replace("./login.html");
           return;
         }
         try {
@@ -294,7 +294,7 @@
 
     document.getElementById("logoutBtn").addEventListener("click", async () => {
       await logoutFirebase();
-      window.location.replace("/login.html");
+      window.location.replace("./login.html");
     });
 
     document.getElementById("linkGoogleBtn").addEventListener("click", async () => {
