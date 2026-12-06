@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sign In - সংবাদ সারাদিন (Songbad Saradin)</title>
+  <link rel="icon" type="image/svg+xml" href="/assets/icon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Bengali:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --crimson: #c20000;
+      --crimson-bright: #ff0006;
+      --slate: #282a36;
+      --bg: #f2f2f2;
+      --border: #dce1e7;
+      --muted: #5c636a;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: 'Inter', 'Noto Sans Bengali', sans-serif;
+      background: linear-gradient(145deg, #282a36 0%, #171922 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      color: var(--slate);
+    }
+    .auth-card {
+      width: 100%;
+      max-width: 440px;
+      background: #ffffff;
+      border-radius: 14px;
+      padding: 32px 28px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.4);
+      border-top: 5px solid var(--crimson);
+    }
+    .brand-head {
+      text-align: center;
+      margin-bottom: 22px;
+    }
+    .brand-head img {
+      height: 52px;
+      margin: 0 auto 10px;
+    }
+    .brand-head h1 {
+      margin: 0 0 4px;
+      font-size: 21px;
+      font-weight: 800;
+    }
+    .brand-head p {
+      margin: 0;
+      font-size: 13.5px;
+      color: var(--muted);
+    }
+    .alert {
+      padding: 10px 13px;
+      border-radius: 8px;
+      font-size: 13px;
+      margin-bottom: 14px;
+      display: none;
+      line-height: 1.5;
+    }
+    .alert-err {
+      background: #fde8ea;
+      color: #9b1c26;
+      border: 1px solid #f5c2c7;
+    }
+    .alert-ok {
+      background: #edf7ed;
+      color: #155724;
+      border: 1px solid #b7dfb9;
+    }
+    .alert-warn {
+      background: #fff8e1;
+      color: #7c5800;
+      border: 1px solid #ffe082;
+    }
+    .btn {
+      width: 100%;
+      padding: 12px 16px;
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 14.5px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      transition: all 0.18s ease;
+      border: none;
+    }
+    .btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+    .btn-google {
+      background: #ffffff;
+      color: #282a36;
+      border: 1.5px solid #d0d5dd;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+    }
+    .btn-google:hover:not(:disabled) {
+      background: #f8f9fb;
+      border-color: #98a2b3;
+    }
+    .btn-phone-toggle {
+      background: #f5f6f8;
+      color: var(--slate);
+      border: 1.5px solid var(--border);
+    }
+    .btn-phone-toggle:hover:not(:disabled) {
+      border-color: var(--crimson);
+      color: var(--crimson);
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--crimson-bright) 0%, var(--crimson) 100%);
+      color: #ffffff;
+      box-shadow: 0 6px 18px rgba(194, 0, 0, 0.25);
+    }
+    .btn-primary:hover:not(:disabled) {
+      opacity: 0.94;
+    }
+    .divider {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin: 18px 0;
+      color: var(--muted);
+      font-size: 12.5px;
+      font-weight: 600;
+    }
+    .divider::before,
+    .divider::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+    }
+    .phone-box {
+      display: none;
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+    }
+    .phone-box.active {
+      display: block;
+    }
+    .field-label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+    .phone-input-group {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .country-select {
+      width: 105px;
+      padding: 11px 10px;
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      background: #f8f9fb;
+    }
+    .text-input {
+      flex: 1;
+      width: 100%;
+      padding: 11px 13px;
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 14.5px;
+    }
+    .text-input:focus {
+      outline: none;
+      border-color: var(--crimson);
+    }
+    .otp-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin: 10px 0 14px;
+      font-size: 13px;
+    }
+    .link-btn {
+      background: none;
+      border: none;
+      color: var(--crimson);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 0;
+    }
+    .link-btn:disabled {
+      color: var(--muted);
+      cursor: not-allowed;
+    }
+    .footer-links {
+      margin-top: 22px;
+      text-align: center;
+      font-size: 13px;
+      display: flex;
+      justify-content: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .footer-links a {
+      color: var(--crimson);
+      text-decoration: none;
+      font-weight: 600;
+    }
+    .spinner {
+      width: 16px;
+      height: 16px;
+      border: 2px solid rgba(255, 255, 255, 0.35);
+      border-top-color: #fff;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      display: inline-block;
+    }
+    .btn-google .spinner {
+      border-color: rgba(0, 0, 0, 0.15);
+      border-top-color: var(--crimson);
+    }
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+  </style>
+</head>
+<body>
+  <main class="auth-card">
+    <div class="brand-head">
+      <a href="/"><img src="/assets/logo.svg" alt="সংবাদ সারাদিন" /></a>
+      <h1>Sign In to Your Account <span style="font-weight:500; color:var(--muted); font-size:15px;">(লগইন)</span></h1>
+      <p>Access your reader profile, saved preferences &amp; dashboard</p>
+    </div>
+
+    <div id="configWarn" class="alert alert-warn">
+      <strong>Firebase Setup Required:</strong> Paste your Firebase Web App config in <code>public/js/firebase-config.js</code> to enable Google &amp; Phone OTP login. See <code>FIREBASE_SETUP.md</code>.
+    </div>
+    <div id="errBox" class="alert alert-err"></div>
+    <div id="okBox" class="alert alert-ok"></div>
+
+    <!-- Method 1: Continue with Google -->
+    <button id="googleBtn" type="button" class="btn btn-google">
+      <svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true">
+        <path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.3 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 8 3l5.7-5.7C34 6.1 29.3 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.6-.4-3.9z"/>
+        <path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 8 3l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/>
+        <path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.3 0-9.7-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/>
+        <path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.3-2.3 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.6-.4-3.9z"/>
+      </svg>
+      <span>Continue with Google</span>
+    </button>
+
+    <div class="divider">OR</div>
+
+    <!-- Method 2: Continue with Phone Number -->
+    <button id="showPhoneBtn" type="button" class="btn btn-phone-toggle">
+      📱 Continue with Phone Number (+91 OTP)
+    </button>
+
+    <div id="phoneSection" class="phone-box">
+      <!-- Step A: Enter Mobile Number -->
+      <div id="phoneStep">
+        <label class="field-label" for="phoneInput">Mobile Number <span style="color:var(--muted); font-weight:500;">(মোবাইল নম্বর)</span></label>
+        <div class="phone-input-group">
+          <select id="countryCode" class="country-select" aria-label="Country code">
+            <option value="+91" selected>🇮🇳 +91</option>
+          </select>
+          <input
+            type="tel"
+            id="phoneInput"
+            class="text-input"
+            maxlength="10"
+            inputmode="numeric"
+            placeholder="10-digit mobile number"
+          />
+        </div>
+        <button id="sendOtpBtn" type="button" class="btn btn-primary">Send 6-Digit OTP</button>
+      </div>
+
+      <!-- Step B: Verify OTP -->
+      <div id="otpStep" style="display:none;">
+        <label class="field-label" for="otpInput">Enter 6-Digit OTP sent to <span id="otpPhoneLabel"></span></label>
+        <input
+          type="text"
+          id="otpInput"
+          class="text-input"
+          maxlength="6"
+          inputmode="numeric"
+          placeholder="••••••"
+          style="letter-spacing:6px; text-align:center; font-size:18px; font-weight:700;"
+        />
+        <div class="otp-meta">
+          <button id="changePhoneBtn" type="button" class="link-btn">← Change Number</button>
+          <button id="resendOtpBtn" type="button" class="link-btn" disabled>Resend OTP (60s)</button>
+        </div>
+        <button id="verifyOtpBtn" type="button" class="btn btn-primary">Verify &amp; Sign In</button>
+      </div>
+
+      <div id="recaptcha-container"></div>
+    </div>
+
+    <div class="footer-links">
+      <a href="/">← Back to News Portal</a>
+      <a href="/admin.html">Staff / Admin Panel</a>
+    </div>
+  </main>
+
+  <script type="module">
+    import {
+      auth,
+      isFirebaseConfigured,
+      onAuthStateChanged,
+      signInWithGoogle,
+      createRecaptcha,
+      sendPhoneOtp,
+      verifyPhoneOtp,
+      friendlyAuthError
+    } from "/js/firebase-auth-service.js";
+
+    const errBox = document.getElementById("errBox");
+    const okBox = document.getElementById("okBox");
+    const googleBtn = document.getElementById("googleBtn");
+    const showPhoneBtn = document.getElementById("showPhoneBtn");
+    const phoneSection = document.getElementById("phoneSection");
+    const phoneStep = document.getElementById("phoneStep");
+    const otpStep = document.getElementById("otpStep");
+    const phoneInput = document.getElementById("phoneInput");
+    const otpInput = document.getElementById("otpInput");
+    const sendOtpBtn = document.getElementById("sendOtpBtn");
+    const verifyOtpBtn = document.getElementById("verifyOtpBtn");
+    const resendOtpBtn = document.getElementById("resendOtpBtn");
+    const changePhoneBtn = document.getElementById("changePhoneBtn");
+
+    let recaptchaVerifier = null;
+    let confirmationResult = null;
+    let countdownTimer = null;
+
+    function showError(msg) {
+      okBox.style.display = "none";
+      errBox.textContent = msg;
+      errBox.style.display = "block";
+    }
+
+    function showSuccess(msg) {
+      errBox.style.display = "none";
+      okBox.textContent = msg;
+      okBox.style.display = "block";
+    }
+
+    function setLoading(btn, loading, label) {
+      btn.disabled = loading;
+      if (loading) {
+        btn.dataset.orig = btn.innerHTML;
+        btn.innerHTML = `<span class="spinner"></span><span>${label}</span>`;
+      } else if (btn.dataset.orig) {
+        btn.innerHTML = btn.dataset.orig;
+      }
+    }
+
+    function startResendTimer(seconds = 60) {
+      clearInterval(countdownTimer);
+      let rem = seconds;
+      resendOtpBtn.disabled = true;
+      resendOtpBtn.textContent = `Resend OTP (${rem}s)`;
+      countdownTimer = setInterval(() => {
+        rem--;
+        if (rem <= 0) {
+          clearInterval(countdownTimer);
+          resendOtpBtn.disabled = false;
+          resendOtpBtn.textContent = "Resend OTP";
+        } else {
+          resendOtpBtn.textContent = `Resend OTP (${rem}s)`;
+        }
+      }, 1000);
+    }
+
+    if (!isFirebaseConfigured()) {
+      document.getElementById("configWarn").style.display = "block";
+      googleBtn.disabled = true;
+      showPhoneBtn.disabled = true;
+    } else {
+      onAuthStateChanged(auth, (user) => {
+        if (user) {
+          window.location.replace("/dashboard.html");
+        }
+      });
+    }
+
+    googleBtn.addEventListener("click", async () => {
+      errBox.style.display = "none";
+      setLoading(googleBtn, true, "Signing in with Google...");
+      try {
+        await signInWithGoogle();
+        showSuccess("Signed in successfully! Redirecting...");
+        window.location.replace("/dashboard.html");
+      } catch (err) {
+        showError(friendlyAuthError(err));
+        setLoading(googleBtn, false);
+      }
+    });
+
+    showPhoneBtn.addEventListener("click", () => {
+      phoneSection.classList.toggle("active");
+      if (phoneSection.classList.contains("active")) {
+        phoneInput.focus();
+      }
+    });
+
+    async function handleSendOtp() {
+      errBox.style.display = "none";
+      setLoading(sendOtpBtn, true, "Sending OTP...");
+      try {
+        if (!recaptchaVerifier) {
+          recaptchaVerifier = createRecaptcha("recaptcha-container", "invisible");
+        }
+        confirmationResult = await sendPhoneOtp(phoneInput.value, recaptchaVerifier);
+        document.getElementById("otpPhoneLabel").textContent = "+91 " + phoneInput.value.replace(/\D/g, "");
+        phoneStep.style.display = "none";
+        otpStep.style.display = "block";
+        otpInput.value = "";
+        otpInput.focus();
+        startResendTimer(60);
+        showSuccess("6-digit OTP sent to your mobile number.");
+      } catch (err) {
+        showError(friendlyAuthError(err));
+        if (recaptchaVerifier) {
+          try { recaptchaVerifier.clear(); } catch {}
+          recaptchaVerifier = null;
+        }
+      } finally {
+        setLoading(sendOtpBtn, false);
+      }
+    }
+
+    sendOtpBtn.addEventListener("click", handleSendOtp);
+    resendOtpBtn.addEventListener("click", handleSendOtp);
+
+    changePhoneBtn.addEventListener("click", () => {
+      clearInterval(countdownTimer);
+      otpStep.style.display = "none";
+      phoneStep.style.display = "block";
+      errBox.style.display = "none";
+      okBox.style.display = "none";
+    });
+
+    verifyOtpBtn.addEventListener("click", async () => {
+      if (!confirmationResult) {
+        showError("Please request an OTP first.");
+        return;
+      }
+      errBox.style.display = "none";
+      setLoading(verifyOtpBtn, true, "Verifying OTP...");
+      try {
+        await verifyPhoneOtp(confirmationResult, otpInput.value);
+        showSuccess("Phone verified! Redirecting to dashboard...");
+        window.location.replace("/dashboard.html");
+      } catch (err) {
+        showError(friendlyAuthError(err));
+        setLoading(verifyOtpBtn, false);
+      }
+    });
+  </script>
+</body>
+</html>
