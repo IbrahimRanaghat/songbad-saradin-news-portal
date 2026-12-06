@@ -4,22 +4,22 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>সংবাদ সারাদিন - ‘বাংলায় খবর - বাংলার খবর’</title>
-  <link rel="icon" type="image/svg+xml" href="/assets/icon.svg" />
+  <link rel="icon" type="image/svg+xml" href="./assets/icon.svg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;500;600;700;800&family=Noto+Serif+Bengali:wght@400;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/css/style.css" />
+  <link rel="stylesheet" href="./css/style.css" />
 </head>
 <body>
   <!-- Slide-out Drawer -->
   <div id="drawerBackdrop" class="drawer-backdrop"></div>
   <aside id="hamburgerDrawer" class="hamburger-container" aria-label="সাইড মেনু">
     <div class="drawer-header">
-      <img src="/assets/logo.svg" alt="সংবাদ সারাদিন" style="height: 40px;" />
+      <img src="./assets/logo.svg" alt="সংবাদ সারাদিন" style="height: 40px;" />
       <button id="closeDrawerBtn" class="icon-btn" aria-label="মেনু বন্ধ করুন">✕</button>
     </div>
     <ul class="drawer-links" id="drawerLinks">
-      <li><a href="/" data-cat="">প্রচ্ছদ</a></li>
+      <li><a href="./" data-cat="">প্রচ্ছদ</a></li>
       <li><a href="#cat-জাতীয়" data-cat="জাতীয়">জাতীয়</a></li>
       <li><a href="#cat-রাজনীতি" data-cat="রাজনীতি">রাজনীতি</a></li>
       <li><a href="#cat-আন্তর্জাতিক" data-cat="আন্তর্জাতিক">আন্তর্জাতিক</a></li>
@@ -27,13 +27,13 @@
       <li><a href="#cat-খেলাধুলা" data-cat="খেলাধুলা">খেলাধুলা</a></li>
       <li><a href="#cat-বিনোদন" data-cat="বিনোদন">বিনোদন</a></li>
       <li><a href="#cat-শিক্ষা" data-cat="শিক্ষা">শিক্ষা</a></li>
-      <li><a href="/admin.html">অ্যাডমিন / রিপোর্টার লগইন</a></li>
+      <li><a href="./admin.html">অ্যাডমিন / রিপোর্টার লগইন</a></li>
     </ul>
     <div class="drawer-utility-grid">
       <a href="#footerInfo">আমাদের সম্পর্কে</a>
       <a href="#footerInfo">যোগাযোগ</a>
       <a href="#latestWidget">আর্কাইভ</a>
-      <a href="/admin.html">নিউজ প্যানেল</a>
+      <a href="./admin.html">নিউজ প্যানেল</a>
     </div>
   </aside>
 
@@ -50,8 +50,8 @@
           <div id="headerDate" class="header-date"></div>
         </div>
 
-        <a href="/" class="masthead-logo" id="logoHomeLink">
-          <img src="/assets/logo.svg" alt="সংবাদ সারাদিন" />
+        <a href="./" class="masthead-logo" id="logoHomeLink">
+          <img src="./assets/logo.svg" alt="সংবাদ সারাদিন" />
         </a>
 
         <div class="header-right">
@@ -62,8 +62,8 @@
             <a href="#" class="social-circle sc-yt" aria-label="YouTube">▶</a>
             <a href="#" class="social-circle sc-rss" aria-label="RSS">ツ</a>
           </div>
-          <a href="/login.html" id="userAuthBtn" class="login-pill-btn" style="background:var(--dark-slate); box-shadow:none;">👤 Sign In</a>
-          <a href="/admin.html" class="login-pill-btn">🔐 Admin</a>
+          <a href="./login.html" id="userAuthBtn" class="login-pill-btn" style="background:var(--dark-slate); box-shadow:none;">👤 Sign In</a>
+          <a href="./admin.html" class="login-pill-btn">🔐 Admin</a>
         </div>
       </div>
     </div>
@@ -83,7 +83,7 @@
   <nav class="PrimeItWorld_nav" aria-label="মূল নেভিগেশন">
     <div class="container">
       <ul class="nav-list" id="mainNavList">
-        <li class="nav-item"><a href="/" class="nav-link active" data-cat="">🏠</a></li>
+        <li class="nav-item"><a href="./" class="nav-link active" data-cat="">🏠</a></li>
         <li class="nav-item"><a href="#cat" class="nav-link" data-cat="জাতীয়">জাতীয়</a></li>
         <li class="nav-item"><a href="#cat" class="nav-link" data-cat="রাজনীতি">রাজনীতি</a></li>
         <li class="nav-item"><a href="#cat" class="nav-link" data-cat="আন্তর্জাতিক">আন্তর্জাতিক</a></li>
@@ -352,7 +352,7 @@
     <div class="container">
       <div class="footer-grid">
         <div>
-          <img src="/assets/logo.svg" alt="সংবাদ সারাদিন" style="height: 56px;" />
+          <img src="./assets/logo.svg" alt="সংবাদ সারাদিন" style="height: 56px;" />
         </div>
         <div class="footer-info">
           <strong>সম্পাদক ও প্রকাশক:</strong> <span id="footerEditor">অনির্বাণ চট্টোপাধ্যায়</span><br />
@@ -380,17 +380,18 @@
     </div>
   </div>
 
-  <script src="/js/app.js"></script>
+  <script src="./js/data-service.js"></script>
+  <script src="./js/app.js"></script>
   <script type="module">
-    import { auth, isFirebaseConfigured, onAuthStateChanged } from "/js/firebase-auth-service.js";
+    import { auth, isFirebaseConfigured, onAuthStateChanged } from "./js/firebase-auth-service.js";
     const btn = document.getElementById("userAuthBtn");
     if (btn && isFirebaseConfigured()) {
       onAuthStateChanged(auth, (user) => {
         if (user) {
-          btn.href = "/dashboard.html";
+          btn.href = "./dashboard.html";
           btn.textContent = "👤 " + (user.displayName || user.phoneNumber || "My Account");
         } else {
-          btn.href = "/login.html";
+          btn.href = "./login.html";
           btn.textContent = "👤 Sign In";
         }
       });
