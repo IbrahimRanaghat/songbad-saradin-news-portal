@@ -4,24 +4,24 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>সংবাদ বিস্তারিত - সংবাদ সারাদিন</title>
-  <link rel="icon" type="image/svg+xml" href="/assets/icon.svg" />
+  <link rel="icon" type="image/svg+xml" href="./assets/icon.svg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;500;600;700;800&family=Noto+Serif+Bengali:wght@400;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/css/style.css" />
+  <link rel="stylesheet" href="./css/style.css" />
 </head>
 <body>
   <header class="pitw_headerTop">
     <div class="container">
       <div class="header-top-grid">
         <div class="header-left">
-          <a href="/" class="login-pill-btn" style="background: var(--dark-slate); width: fit-content;">← প্রচ্ছদে ফিরুন</a>
+          <a href="./" class="login-pill-btn" style="background: var(--dark-slate); width: fit-content;">← প্রচ্ছদে ফিরুন</a>
         </div>
-        <a href="/" class="masthead-logo">
-          <img src="/assets/logo.svg" alt="সংবাদ সারাদিন" />
+        <a href="./" class="masthead-logo">
+          <img src="./assets/logo.svg" alt="সংবাদ সারাদিন" />
         </a>
         <div class="header-right">
-          <a href="/admin.html" class="login-pill-btn">🔐 লগইন / অ্যাডমিন</a>
+          <a href="./admin.html" class="login-pill-btn">🔐 লগইন / অ্যাডমিন</a>
         </div>
       </div>
     </div>
@@ -47,12 +47,13 @@
     <div class="footer-bottom">
       <div class="container footer-bottom-flex">
         <div>২০২০-২০২৬ সংবাদ সারাদিন সর্বস্বত্ব সংরক্ষিত</div>
-        <div><a href="/">মূল পাতা</a> | <a href="/admin.html">অ্যাডমিন প্যানেল</a></div>
+        <div><a href="./">মূল পাতা</a> | <a href="./admin.html">অ্যাডমিন প্যানেল</a></div>
       </div>
     </div>
   </footer>
 
-  <script src="/js/photocard.js"></script>
+  <script src="./js/data-service.js"></script>
+  <script src="./js/photocard.js"></script>
   <script>
     (async function () {
       const params = new URLSearchParams(window.location.search);
@@ -66,8 +67,7 @@
       }
 
       try {
-        const res = await fetch("/api/articles/" + encodeURIComponent(id));
-        const data = await res.json();
+        const data = await SongbadApi.getArticleById(id);
         if (!data.ok || !data.article) {
           container.textContent = data.error || "সংবাদটি পাওয়া যায়নি।";
           return;
@@ -91,9 +91,9 @@
 
         const img = document.createElement("img");
         img.className = "article-hero-img";
-        img.src = a.imageUrl || "/assets/news-placeholder.svg";
+        img.src = a.imageUrl || "./assets/news-placeholder.svg";
         img.alt = a.title;
-        img.onerror = function () { this.src = "/assets/news-placeholder.svg"; };
+        img.onerror = function () { this.src = "./assets/news-placeholder.svg"; };
 
         let videoWrap = null;
         if (a.videoUrl) {
@@ -232,14 +232,14 @@
         (data.related || []).forEach(rel => {
           const li = document.createElement("li");
           const link = document.createElement("a");
-          link.href = "/article.html?id=" + encodeURIComponent(rel.id);
+          link.href = "./article.html?id=" + encodeURIComponent(rel.id);
           link.style.display = "flex";
           link.style.gap = "10px";
 
           const rImg = document.createElement("img");
-          rImg.src = rel.imageUrl || "/assets/news-placeholder.svg";
+          rImg.src = rel.imageUrl || "./assets/news-placeholder.svg";
           rImg.alt = rel.title;
-          rImg.onerror = function () { this.src = "/assets/news-placeholder.svg"; };
+          rImg.onerror = function () { this.src = "./assets/news-placeholder.svg"; };
 
           const h4 = document.createElement("h4");
           h4.textContent = rel.title;
