@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>My Account Dashboard - সংবাদ সারাদিন (Songbad Saradin)</title>
+  <link rel="icon" type="image/svg+xml" href="/assets/icon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Bengali:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --crimson: #c20000;
+      --crimson-bright: #ff0006;
+      --slate: #282a36;
+      --bg: #f2f2f2;
+      --border: #dce1e7;
+      --muted: #5c636a;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Inter', 'Noto Sans Bengali', sans-serif;
+      background: var(--bg);
+      color: var(--slate);
+    }
+    .topbar {
+      background: linear-gradient(90deg, #1b1d26 0%, #282a36 100%);
+      color: #fff;
+      padding: 13px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      border-bottom: 3px solid var(--crimson);
+    }
+    .topbar-brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-weight: 700;
+      font-size: 16px;
+    }
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .btn {
+      padding: 8px 15px;
+      border-radius: 7px;
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      border: none;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .btn-primary { background: var(--crimson); color: #fff; }
+    .btn-primary:hover { background: var(--crimson-bright); }
+    .btn-outline { background: #fff; color: var(--slate); border: 1px solid var(--border); }
+    .container {
+      max-width: 960px;
+      margin: 28px auto;
+      padding: 0 16px;
+    }
+    .card {
+      background: #fff;
+      border-radius: 12px;
+      padding: 24px;
+      border: 1px solid var(--border);
+      box-shadow: 0 4px 16px rgba(40, 42, 54, 0.05);
+      margin-bottom: 20px;
+    }
+    .profile-header {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      flex-wrap: wrap;
+    }
+    .avatar {
+      width: 76px;
+      height: 76px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 3px solid var(--crimson);
+      background: #f2f2f2;
+    }
+    .badge {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 16px;
+      font-size: 12px;
+      font-weight: 700;
+      margin-right: 6px;
+    }
+    .badge-ok { background: #d4edda; color: #155724; }
+    .badge-info { background: #e8f0fe; color: #1a56db; }
+    .badge-admin { background: #fde8ea; color: #9b1c26; }
+    .info-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+      margin-top: 20px;
+    }
+    .info-item {
+      background: #f8f9fb;
+      padding: 12px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+    }
+    .info-item .lbl { font-size: 12px; color: var(--muted); font-weight: 600; }
+    .info-item .val { font-size: 14px; font-weight: 700; margin-top: 4px; word-break: break-all; }
+    .alert {
+      padding: 10px 13px;
+      border-radius: 8px;
+      font-size: 13px;
+      margin-bottom: 14px;
+      display: none;
+    }
+    .alert-err { background: #fde8ea; color: #9b1c26; }
+    .alert-ok { background: #edf7ed; color: #155724; }
+    .link-row {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      align-items: center;
+      margin-top: 12px;
+    }
+    .text-input {
+      padding: 9px 12px;
+      border: 1.5px solid var(--border);
+      border-radius: 7px;
+      font-family: inherit;
+      font-size: 14px;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-brand">
+      <img src="/assets/icon.svg" alt="Icon" style="height:30px;" />
+      <span>সংবাদ সারাদিন — User Dashboard</span>
+    </div>
+    <div class="topbar-actions">
+      <a href="/" class="btn btn-outline">📰 News Portal</a>
+      <a id="adminLinkBtn" href="/admin.html" class="btn btn-outline" style="display:none;">⚙️ Admin Panel</a>
+      <button id="logoutBtn" type="button" class="btn btn-primary">Logout</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <div id="errBox" class="alert alert-err"></div>
+    <div id="okBox" class="alert alert-ok"></div>
+
+    <section class="card" id="profileCard">
+      <div class="profile-header">
+        <img id="userAvatar" class="avatar" src="/assets/icon.svg" alt="Profile Photo" />
+        <div>
+          <h2 id="userName" style="margin:0 0 6px;">Loading profile...</h2>
+          <div id="userBadges"></div>
+        </div>
+      </div>
+
+      <div class="info-grid">
+        <div class="info-item"><div class="lbl">Firebase UID</div><div class="val" id="valUid">-</div></div>
+        <div class="info-item"><div class="lbl">Email Address</div><div class="val" id="valEmail">-</div></div>
+        <div class="info-item"><div class="lbl">Phone Number</div><div class="val" id="valPhone">-</div></div>
+        <div class="info-item"><div class="lbl">Auth Provider</div><div class="val" id="valProvider">-</div></div>
+        <div class="info-item"><div class="lbl">Account Created</div><div class="val" id="valCreated">-</div></div>
+        <div class="info-item"><div class="lbl">Last Login</div><div class="val" id="valLastLogin">-</div></div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h3 style="margin:0 0 8px;">Link Sign-In Methods <span style="font-weight:500; color:var(--muted); font-size:14px;">(অ্যাকাউন্ট লিংকিং)</span></h3>
+      <p style="margin:0 0 14px; font-size:13.5px; color:var(--muted);">
+        Connect both your Google account and +91 Mobile Number to sign in with either method using the same profile.
+      </p>
+
+      <div id="linkGoogleWrap" style="margin-bottom:14px; display:none;">
+        <button id="linkGoogleBtn" type="button" class="btn btn-outline">🔗 Link Google Account</button>
+      </div>
+
+      <div id="linkPhoneWrap" style="display:none;">
+        <div class="link-row" id="linkPhoneStep1">
+          <span style="font-weight:700;">🇮🇳 +91</span>
+          <input type="tel" id="linkPhoneInput" class="text-input" maxlength="10" placeholder="10-digit mobile number" />
+          <button id="sendLinkOtpBtn" type="button" class="btn btn-primary">Send Link OTP</button>
+        </div>
+        <div class="link-row" id="linkPhoneStep2" style="display:none;">
+          <input type="text" id="linkOtpInput" class="text-input" maxlength="6" placeholder="6-digit OTP" />
+          <button id="verifyLinkOtpBtn" type="button" class="btn btn-primary">Verify &amp; Link</button>
+        </div>
+        <div id="link-recaptcha"></div>
+      </div>
+    </section>
+  </main>
+
+  <script type="module">
+    import {
+      auth,
+      isFirebaseConfigured,
+      onAuthStateChanged,
+      syncUserProfile,
+      getUserProfile,
+      linkGoogleToCurrentUser,
+      createRecaptcha,
+      sendLinkPhoneOtp,
+      logoutFirebase,
+      friendlyAuthError
+    } from "/js/firebase-auth-service.js";
+
+    const errBox = document.getElementById("errBox");
+    const okBox = document.getElementById("okBox");
+    let linkRecaptcha = null;
+    let linkConfirmation = null;
+
+    function showErr(m) { okBox.style.display = "none"; errBox.textContent = m; errBox.style.display = "block"; }
+    function showOk(m) { errBox.style.display = "none"; okBox.textContent = m; okBox.style.display = "block"; }
+
+    function formatTs(ts) {
+      if (!ts) return "-";
+      try {
+        const d = ts.toDate ? ts.toDate() : new Date(ts);
+        return d.toLocaleString("en-IN");
+      } catch {
+        return "-";
+      }
+    }
+
+    function renderProfile(user, profile) {
+      document.getElementById("userName").textContent = (profile && profile.fullName) || user.displayName || "User";
+      document.getElementById("userAvatar").src = (profile && profile.photoURL) || user.photoURL || "/assets/icon.svg";
+      document.getElementById("valUid").textContent = user.uid;
+      document.getElementById("valEmail").textContent = (profile && profile.email) || user.email || "Not linked";
+      document.getElementById("valPhone").textContent = (profile && profile.phoneNumber) || user.phoneNumber || "Not linked";
+      document.getElementById("valProvider").textContent = (profile && profile.authProvider) || "-";
+      document.getElementById("valCreated").textContent = formatTs(profile && profile.createdAt);
+      document.getElementById("valLastLogin").textContent = formatTs(profile && profile.lastLoginAt);
+
+      const badges = document.getElementById("userBadges");
+      badges.textContent = "";
+      if (user.emailVerified) {
+        const b = document.createElement("span");
+        b.className = "badge badge-ok";
+        b.textContent = "Email Verified";
+        badges.appendChild(b);
+      }
+      if (user.phoneNumber) {
+        const b = document.createElement("span");
+        b.className = "badge badge-info";
+        b.textContent = "Phone Verified";
+        badges.appendChild(b);
+      }
+      if (profile && profile.role === "admin") {
+        const b = document.createElement("span");
+        b.className = "badge badge-admin";
+        b.textContent = "Administrator";
+        badges.appendChild(b);
+        document.getElementById("adminLinkBtn").style.display = "inline-flex";
+      }
+
+      const hasGoogle = user.providerData.some(p => p.providerId === "google.com");
+      const hasPhone = user.providerData.some(p => p.providerId === "phone");
+      document.getElementById("linkGoogleWrap").style.display = hasGoogle ? "none" : "block";
+      document.getElementById("linkPhoneWrap").style.display = hasPhone ? "none" : "block";
+    }
+
+    if (!isFirebaseConfigured()) {
+      window.location.replace("/login.html");
+    } else {
+      onAuthStateChanged(auth, async (user) => {
+        if (!user) {
+          window.location.replace("/login.html");
+          return;
+        }
+        try {
+          let profile = await getUserProfile(user.uid);
+          if (!profile) {
+            profile = await syncUserProfile(user);
+          }
+          renderProfile(user, profile);
+        } catch (err) {
+          showErr(friendlyAuthError(err));
+        }
+      });
+    }
+
+    document.getElementById("logoutBtn").addEventListener("click", async () => {
+      await logoutFirebase();
+      window.location.replace("/login.html");
+    });
+
+    document.getElementById("linkGoogleBtn").addEventListener("click", async () => {
+      try {
+        const profile = await linkGoogleToCurrentUser();
+        renderProfile(auth.currentUser, profile);
+        showOk("Google account linked successfully!");
+      } catch (err) {
+        showErr(friendlyAuthError(err));
+      }
+    });
+
+    document.getElementById("sendLinkOtpBtn").addEventListener("click", async () => {
+      try {
+        if (!linkRecaptcha) {
+          linkRecaptcha = createRecaptcha("link-recaptcha", "invisible");
+        }
+        linkConfirmation = await sendLinkPhoneOtp(document.getElementById("linkPhoneInput").value, linkRecaptcha);
+        document.getElementById("linkPhoneStep1").style.display = "none";
+        document.getElementById("linkPhoneStep2").style.display = "flex";
+        showOk("OTP sent! Enter the 6-digit code to link your phone number.");
+      } catch (err) {
+        showErr(friendlyAuthError(err));
+        if (linkRecaptcha) {
+          try { linkRecaptcha.clear(); } catch {}
+          linkRecaptcha = null;
+        }
+      }
+    });
+
+    document.getElementById("verifyLinkOtpBtn").addEventListener("click", async () => {
+      if (!linkConfirmation) return;
+      try {
+        const otp = document.getElementById("linkOtpInput").value.replace(/\D/g, "");
+        const res = await linkConfirmation.confirm(otp);
+        const profile = await syncUserProfile(res.user, "phone");
+        renderProfile(res.user, profile);
+        showOk("Mobile number linked successfully!");
+      } catch (err) {
+        showErr(friendlyAuthError(err));
+      }
+    });
+  </script>
+</body>
+</html>
