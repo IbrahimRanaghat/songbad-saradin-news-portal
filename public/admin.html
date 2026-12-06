@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Admin Dashboard - Songbad Saradin</title>
-  <link rel="icon" type="image/svg+xml" href="/assets/icon.svg" />
+  <link rel="icon" type="image/svg+xml" href="./assets/icon.svg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Bengali:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -273,7 +273,7 @@
   <div id="loginView" class="login-wrap">
     <div class="login-card">
       <div style="text-align:center;">
-        <img src="/assets/logo.svg" alt="Songbad Saradin" style="height: 48px; margin: 0 auto;" />
+        <img src="./assets/logo.svg" alt="Songbad Saradin" style="height: 48px; margin: 0 auto;" />
       </div>
       <h1>News Portal Backend Login <span class="bn-hint">(লগইন)</span></h1>
       <p class="sub">Sign in with your Login ID &amp; Password</p>
@@ -298,7 +298,7 @@
         • Reporter — Login ID: <code>reporter1</code> | Password: <code>news123</code>
       </div>
       <div style="text-align:center; margin-top:14px;">
-        <a href="/" style="font-size:13px; color: var(--crimson); font-weight:600;">← Back to Main Website (মূল ওয়েবসাইট)</a>
+        <a href="./" style="font-size:13px; color: var(--crimson); font-weight:600;">← Back to Main Website (মূল ওয়েবসাইট)</a>
       </div>
     </div>
   </div>
@@ -311,7 +311,7 @@
         <span id="userBadge" class="user-badge"></span>
       </div>
       <div class="topbar-right">
-        <a href="/" target="_blank" class="btn btn-outline btn-sm">🌐 View Website (ওয়েবসাইট)</a>
+        <a href="./" target="_blank" class="btn btn-outline btn-sm">🌐 View Website (ওয়েবসাইট)</a>
         <button id="logoutBtn" class="btn btn-primary btn-sm">Logout (লগআউট)</button>
       </div>
     </header>
@@ -462,7 +462,7 @@
             <div class="form-grid-2">
               <div class="form-group">
                 <label>Image URL <span class="bn-hint">(ছবির লিংক)</span></label>
-                <input type="text" id="artImageUrl" class="form-control" placeholder="/assets/news-placeholder.svg" />
+                <input type="text" id="artImageUrl" class="form-control" placeholder="./assets/news-placeholder.svg" />
               </div>
               <div class="form-group">
                 <label>Upload Image <span class="bn-hint">(ছবি আপলোড)</span></label>
@@ -630,7 +630,8 @@
     </div>
   </dialog>
 
-  <script src="/js/photocard.js"></script>
+  <script src="./js/data-service.js"></script>
+  <script src="./js/photocard.js"></script>
   <script>
     (function () {
       "use strict";
@@ -644,13 +645,7 @@
       }
 
       async function api(url, method, body) {
-        const opts = { method: method || "GET", headers: {} };
-        if (body !== undefined) {
-          opts.headers["Content-Type"] = "application/json";
-          opts.body = JSON.stringify(body);
-        }
-        const res = await fetch(url, opts);
-        return await res.json();
+        return await SongbadApi.adminRequest(url, method, body);
       }
 
       async function checkAuth() {
@@ -766,7 +761,7 @@
             tdAct.style.whiteSpace = "nowrap";
 
             const previewLink = document.createElement("a");
-            previewLink.href = "/article.html?id=" + encodeURIComponent(a.id);
+            previewLink.href = "./article.html?id=" + encodeURIComponent(a.id);
             previewLink.target = "_blank";
             previewLink.className = "btn btn-outline btn-sm";
             previewLink.textContent = "👁️ Preview";
@@ -1016,7 +1011,7 @@
             const artUrl = SongbadPhotoCard.getArticleShareUrl(res.article.id);
             document.getElementById("pubBoxTitle").textContent = res.article.title;
             document.getElementById("pubBoxUrl").textContent = artUrl;
-            document.getElementById("pubBoxPreviewBtn").href = "/article.html?id=" + encodeURIComponent(res.article.id);
+            document.getElementById("pubBoxPreviewBtn").href = "./article.html?id=" + encodeURIComponent(res.article.id);
             document.getElementById("pubBoxCopyBtn").onclick = async () => {
               try { await navigator.clipboard.writeText(artUrl); showToast("Link copied!"); } catch { showToast(artUrl); }
             };
@@ -1108,7 +1103,7 @@
       onAuthStateChanged,
       getUserProfile,
       listRegisteredUsers
-    } from "/js/firebase-auth-service.js";
+    } from "./js/firebase-auth-service.js";
 
     const notice = document.getElementById("fbUsersNotice");
     const tbody = document.getElementById("fbUsersTableBody");
