@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Sign In - সংবাদ সারাদিন (Songbad Saradin)</title>
-  <link rel="icon" type="image/svg+xml" href="/assets/icon.svg" />
+  <link rel="icon" type="image/svg+xml" href="./assets/icon.svg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Bengali:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -240,7 +240,7 @@
 <body>
   <main class="auth-card">
     <div class="brand-head">
-      <a href="/"><img src="/assets/logo.svg" alt="সংবাদ সারাদিন" /></a>
+      <a href="./"><img src="./assets/logo.svg" alt="সংবাদ সারাদিন" /></a>
       <h1>Sign In to Your Account <span style="font-weight:500; color:var(--muted); font-size:15px;">(লগইন)</span></h1>
       <p>Access your reader profile, saved preferences &amp; dashboard</p>
     </div>
@@ -312,8 +312,8 @@
     </div>
 
     <div class="footer-links">
-      <a href="/">← Back to News Portal</a>
-      <a href="/admin.html">Staff / Admin Panel</a>
+      <a href="./">← Back to News Portal</a>
+      <a href="./admin.html">Staff / Admin Panel</a>
     </div>
   </main>
 
@@ -327,7 +327,7 @@
       sendPhoneOtp,
       verifyPhoneOtp,
       friendlyAuthError
-    } from "/js/firebase-auth-service.js";
+    } from "./js/firebase-auth-service.js";
 
     const errBox = document.getElementById("errBox");
     const okBox = document.getElementById("okBox");
@@ -393,7 +393,7 @@
     } else {
       onAuthStateChanged(auth, (user) => {
         if (user) {
-          window.location.replace("/dashboard.html");
+          window.location.replace("./dashboard.html");
         }
       });
     }
@@ -404,7 +404,7 @@
       try {
         await signInWithGoogle();
         showSuccess("Signed in successfully! Redirecting...");
-        window.location.replace("/dashboard.html");
+        window.location.replace("./dashboard.html");
       } catch (err) {
         showError(friendlyAuthError(err));
         setLoading(googleBtn, false);
@@ -465,7 +465,7 @@
       try {
         await verifyPhoneOtp(confirmationResult, otpInput.value);
         showSuccess("Phone verified! Redirecting to dashboard...");
-        window.location.replace("/dashboard.html");
+        window.location.replace("./dashboard.html");
       } catch (err) {
         showError(friendlyAuthError(err));
         setLoading(verifyOtpBtn, false);
