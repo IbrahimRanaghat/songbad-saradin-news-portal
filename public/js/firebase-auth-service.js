@@ -22,7 +22,7 @@ import {
   orderBy,
   serverTimestamp
 } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
-import { firebaseConfig, isFirebaseConfigured } from "/js/firebase-config.js";
+import { firebaseConfig, isFirebaseConfigured } from "./firebase-config.js";
 
 let app = null;
 let auth = null;
