@@ -80,16 +80,16 @@
   }
 
   function articleUrl(a) {
-    return "/article.html?id=" + encodeURIComponent(a.id);
+    return "./article.html?id=" + encodeURIComponent(a.id);
   }
 
   function imgWithFallback(src, alt) {
     const img = document.createElement("img");
-    img.src = src || "/assets/news-placeholder.svg";
+    img.src = src || "./assets/news-placeholder.svg";
     img.alt = alt || "সংবাদ";
     img.loading = "lazy";
     img.onerror = function () {
-      this.src = "/assets/news-placeholder.svg";
+      this.src = "./assets/news-placeholder.svg";
     };
     return img;
   }
@@ -396,9 +396,7 @@
     window.scrollTo({ top: 0, behavior: "smooth" });
 
     try {
-      const qs = new URLSearchParams(queryParams).toString();
-      const res = await fetch("/api/articles?" + qs);
-      const data = await res.json();
+      const data = await SongbadApi.getArticles(queryParams);
       renderGrid("filterResultsGrid", data.articles || [], 40);
     } catch {
       filterGrid.textContent = "সংবাদ লোড করতে সমস্যা হয়েছে।";
@@ -412,8 +410,7 @@
 
   async function loadHome() {
     try {
-      const res = await fetch("/api/home");
-      const data = await res.json();
+      const data = await SongbadApi.getHome();
       if (!data.ok) return;
       homeData = data;
 
@@ -549,12 +546,7 @@
       const selected = document.querySelector('input[name="pollVote"]:checked');
       if (!selected) return;
       try {
-        const res = await fetch("/api/poll/vote", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ option: selected.value })
-        });
-        const data = await res.json();
+        const data = await SongbadApi.votePoll(selected.value);
         if (data.ok && data.poll) renderPoll(data.poll);
       } catch (err) {
         console.error(err);
