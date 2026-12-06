@@ -320,7 +320,8 @@
       <aside class="sidebar">
         <button class="side-btn active" data-pane="articlesPane">📰 All Articles <span class="bn-hint">(সংবাদ তালিকা)</span></button>
         <button class="side-btn" data-pane="editorPane" id="newArticleTabBtn">✍️ Publish News <span class="bn-hint">(নতুন সংবাদ)</span></button>
-        <button class="side-btn admin-only" data-pane="usersPane">👥 Users &amp; Login IDs <span class="bn-hint">(ইউজার)</span></button>
+        <button class="side-btn admin-only" data-pane="usersPane">👥 Staff Login IDs <span class="bn-hint">(স্টাফ)</span></button>
+        <button class="side-btn admin-only" data-pane="firebaseUsersPane" id="fbUsersTabBtn">🔥 Registered Users <span class="bn-hint">(Firebase)</span></button>
         <button class="side-btn admin-only" data-pane="settingsPane">⚙️ Poll &amp; Settings <span class="bn-hint">(সেটিংস)</span></button>
       </aside>
 
@@ -558,6 +559,30 @@
             </thead>
             <tbody id="usersTableBody"></tbody>
           </table>
+        </section>
+
+        <!-- Firebase Registered Users Pane -->
+        <section id="firebaseUsersPane" class="panel-card" style="display:none;">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
+            <h2 style="margin:0; border:none; padding:0;">Firebase Registered Users <span class="bn-hint">(নিবন্ধিত পাঠক)</span></h2>
+            <button type="button" id="refreshFbUsersBtn" class="btn btn-outline btn-sm">↻ Refresh</button>
+          </div>
+          <div id="fbUsersNotice" style="background:#f8f9fa; border:1px solid var(--border); padding:12px 14px; border-radius:6px; font-size:13.5px; margin-bottom:14px; display:none;"></div>
+          <div style="overflow-x:auto;">
+            <table>
+              <thead>
+                <tr>
+                  <th>Full Name</th>
+                  <th>Email</th>
+                  <th>Phone Number</th>
+                  <th>Auth Method</th>
+                  <th>Verified</th>
+                  <th>Registered Date</th>
+                </tr>
+              </thead>
+              <tbody id="fbUsersTableBody"></tbody>
+            </table>
+          </div>
         </section>
 
         <!-- Settings & Poll Pane -->
@@ -1075,6 +1100,83 @@
 
       checkAuth();
     })();
+  </script>
+  <script type="module">
+    import {
+      auth,
+      isFirebaseConfigured,
+      onAuthStateChanged,
+      getUserProfile,
+      listRegisteredUsers
+    } from "/js/firebase-auth-service.js";
+
+    const notice = document.getElementById("fbUsersNotice");
+    const tbody = document.getElementById("fbUsersTableBody");
+
+    async function loadFirebaseUsers() {
+      if (!isFirebaseConfigured()) {
+        notice.textContent = "Firebase is not configured yet. Update public/js/firebase-config.js first.";
+        notice.style.display = "block";
+        return;
+      }
+      const user = auth.currentUser;
+      if (!user) {
+        notice.innerHTML = 'Please sign in with an authorized <strong>Firebase Admin</strong> account at <a href="/login.html" style="color:var(--crimson); font-weight:700;">/login.html</a> to view registered Firebase users.';
+        notice.style.display = "block";
+        tbody.textContent = "";
+        return;
+      }
+      try {
+        const myProfile = await getUserProfile(user.uid);
+        if (!myProfile || myProfile.role !== "admin") {
+          notice.textContent = "Access Denied: Only authorized Firebase administrators (role: 'admin') can view registered user details.";
+          notice.style.display = "block";
+          tbody.textContent = "";
+          return;
+        }
+        notice.style.display = "none";
+        const users = await listRegisteredUsers();
+        tbody.textContent = "";
+        if (users.length === 0) {
+          notice.textContent = "No registered Firebase users found yet.";
+          notice.style.display = "block";
+          return;
+        }
+        users.forEach(u => {
+          const tr = document.createElement("tr");
+          const tdName = document.createElement("td"); tdName.textContent = u.fullName || "-";
+          const tdEmail = document.createElement("td"); tdEmail.textContent = u.email || "-";
+          const tdPhone = document.createElement("td"); tdPhone.textContent = u.phoneNumber || "-";
+          const tdProv = document.createElement("td"); tdProv.textContent = u.authProvider || "-";
+          const tdVer = document.createElement("td");
+          const verList = [];
+          if (u.emailVerified) verList.push("Email ✓");
+          if (u.phoneVerified) verList.push("Phone ✓");
+          tdVer.textContent = verList.join(", ") || "Pending";
+          const tdDate = document.createElement("td");
+          try {
+            const d = u.createdAt && u.createdAt.toDate ? u.createdAt.toDate() : new Date(u.createdAt);
+            tdDate.textContent = isNaN(d.getTime()) ? "-" : d.toLocaleDateString("en-IN");
+          } catch { tdDate.textContent = "-"; }
+
+          tr.append(tdName, tdEmail, tdPhone, tdProv, tdVer, tdDate);
+          tbody.appendChild(tr);
+        });
+      } catch (err) {
+        notice.textContent = "Error loading Firebase users: " + (err.message || err);
+        notice.style.display = "block";
+      }
+    }
+
+    document.getElementById("fbUsersTabBtn").addEventListener("click", loadFirebaseUsers);
+    document.getElementById("refreshFbUsersBtn").addEventListener("click", loadFirebaseUsers);
+    if (isFirebaseConfigured()) {
+      onAuthStateChanged(auth, () => {
+        if (document.getElementById("firebaseUsersPane").style.display === "block") {
+          loadFirebaseUsers();
+        }
+      });
+    }
   </script>
 </body>
 </html>
